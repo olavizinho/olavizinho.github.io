@@ -566,7 +566,9 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .dia-c .dd em { font-style: normal; letter-spacing: .02em; text-transform: none; font-weight: 700; color: var(--ink-3); }
 .dia-c .dn { display: flex; align-items: baseline; gap: 5px; font: 600 13px/1 var(--sans); color: var(--ink-3); }
 .dia-c .dn b { font: 600 30px/1 var(--display); font-stretch: 112%; letter-spacing: -.02em; color: var(--ink); }
-.dia-c .dp { font-weight: 700; font-size: 13.5px; }
+.dia-c .dp { font-weight: 700; font-size: 13.5px; display: grid; }
+.dia-c .dp small { font-weight: 600; font-size: 12px; color: var(--ink-3); }
+.dia-c.on .dp small { color: rgba(247, 245, 241, .7); }
 .dia-c .dbar { display: block; height: 6px; border-radius: 99px; background: var(--sunken); overflow: hidden; }
 .dia-c .dbar s { display: block; height: 100%; border-radius: 99px; background: #E5702A; }
 .dia-c .dq { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
@@ -1038,11 +1040,34 @@ function diasComPedido() {
 }
 
 // Custos (só o Dono recebe preços dos insumos).
-function custoPanela() { return soma(S.d.insumos.filter(function (i) { return i.tipo !== 'porcao'; }), function (i) { return i.preco * i.qtd; }); }
-function custoEmbalagem() { return soma(S.d.insumos.filter(function (i) { return i.tipo === 'porcao'; }), function (i) { return i.preco * i.qtd; }); }
-function custoPorcao() { return custoPanela() / Math.max(1, aj().rende); }
-function custoItem(c) { return c.porcoes > 0 ? c.porcoes * custoPorcao() + custoEmbalagem() + (c.custo || 0) : (c.custo || 0); }
-function custoPedido(p) { return soma(p.itens || [], function (i) { const c = itemCard(i.itemId) || i; return i.qtd * custoItem({ porcoes: i.porcoes, custo: c.custo || 0 }); }); }
+// Cada prato (feijoada, lasanha, peixe) tem a sua receita: ingredientes marcados com o prato e quanto a receita rende.
+// Embalagem marcada "Todos" vale para qualquer prato.
+const PRATO_INFO = {
+  Feijoada: { nome: 'Feijoada Light', curto: 'feijoada', lote: ['panela', 'panelas'] },
+  Lasanha: { nome: 'Lasanha', curto: 'lasanha', lote: ['assadeira', 'assadeiras'] },
+  Peixe: { nome: 'Peixe com purê', curto: 'peixe', lote: ['leva', 'levas'] },
+};
+function pratosLista() { return (S.d.listas && S.d.listas.pratos) || ['Feijoada']; }
+function ehPratoCat(cat) { return pratosLista().indexOf(cat) >= 0; }
+function pratoIns(i) { return i.prato || (i.tipo === 'porcao' ? 'Todos' : 'Feijoada'); }
+function insDoPrato(prato) { return S.d.insumos.filter(function (i) { const p = pratoIns(i); return p === prato || p === 'Todos'; }); }
+function rendeDe(prato) { const r = aj().rendes || {}; return Math.max(1, prato === 'Feijoada' || !prato ? aj().rende : r[prato] || aj().rende); }
+function custoPanela(prato) { prato = prato || 'Feijoada'; return soma(insDoPrato(prato).filter(function (i) { return i.tipo !== 'porcao'; }), function (i) { return i.preco * i.qtd; }); }
+function custoEmbalagem(prato) { prato = prato || 'Feijoada'; return soma(insDoPrato(prato).filter(function (i) { return i.tipo === 'porcao'; }), function (i) { return i.preco * i.qtd; }); }
+function custoPorcao(prato) { prato = prato || 'Feijoada'; return custoPanela(prato) / rendeDe(prato); }
+function pratoDoItem(c) { return ehPratoCat(c.categoria) ? c.categoria : 'Feijoada'; }
+function custoItem(c) { const pr = pratoDoItem(c); return c.porcoes > 0 ? c.porcoes * custoPorcao(pr) + custoEmbalagem(pr) + (c.custo || 0) : (c.custo || 0); }
+function custoPedido(p) { return soma(p.itens || [], function (i) { const c = itemCard(i.itemId) || i; return i.qtd * custoItem({ porcoes: i.porcoes, custo: c.custo || 0, categoria: c.categoria || i.categoria }); }); }
+// Prato de um dia: o dos pedidos, ou o que o cardápio tem marcado para aquele dia da semana.
+function pratoDoDia(x) {
+  const ps = doDia(x), conta = {};
+  ps.forEach(function (p) { (p.itens || []).forEach(function (i) { const c = itemCard(i.itemId) || i; if (i.porcoes > 0 && ehPratoCat(c.categoria)) conta[c.categoria] = (conta[c.categoria] || 0) + i.qtd; }); });
+  const k = Object.keys(conta).sort(function (a, b) { return conta[b] - conta[a]; });
+  if (k.length) return k[0];
+  const w = dt(x).getDay(), c = S.d.cardapio.find(function (c) { return c.ativo && c.porcoes > 0 && ehPratoCat(c.categoria) && (!c.dias || !c.dias.length || c.dias.indexOf(w) >= 0); });
+  return c ? c.categoria : 'Feijoada';
+}
+function pratoDoPedido(p) { const i = (p.itens || []).find(function (i) { const c = itemCard(i.itemId) || i; return i.porcoes > 0 && ehPratoCat(c.categoria); }); return i ? (itemCard(i.itemId) || i).categoria : 'Feijoada'; }
 function lucroPedido(p) { return p.total - custoPedido(p); }
 
 // Vizinhos: números tirados dos pedidos.
@@ -1194,7 +1219,7 @@ function itensFeijoada(svg) {
     folha(c, cx + 36, 120, 96, 27, -.25, '#A3B27F', '#E4E9CF');
     folha(c, cx - 58, 150, 70, 20, .35, '#B9C59A', '#E4E9CF');
   }
-  const FORMAS = [['a feijoada', cumbuca], ['feijão preto', feijao], ['laranja', laranja], ['couve', couve], ['farofa', farofa], ['louro', louro]];
+  const FORMAS = [['a cumbuca', cumbuca], ['feijão preto', feijao], ['laranja', laranja], ['couve', couve], ['farofa', farofa], ['louro', louro]];
   const tela = document.createElement('canvas'); tela.width = W; tela.height = H;
   const ctx = tela.getContext('2d', { willReadFrequently: true });
   function alvos(desenho) {
@@ -1328,7 +1353,7 @@ function casca() {
     const t = TELAS[k], b = bd[k];
     return '<button data-a="ir" data-tela="' + k + '"' + (S.tela === k ? ' aria-current="page"' : '') + '>' + ic(t.icone) + (t.curto || t.rotulo) + (b ? '<em class="badge">' + b.n + '</em>' : '') + '</button>';
   }).join('');
-  return '<header class="topbar"><button class="brand" data-a="ir" data-tela="inicio" aria-label="Olá, Vizinho!, início"><span class="sim">' + panela('#1B1412', '#5A4E48', '#E5702A', '#D8A64A') + '</span><span class="sep"></span><span><b>Olá, Vizinho!</b><small>Gestão · Feijoada Light</small></span></button>' +
+  return '<header class="topbar"><button class="brand" data-a="ir" data-tela="inicio" aria-label="Olá, Vizinho!, início"><span class="sim">' + panela('#1B1412', '#5A4E48', '#E5702A', '#D8A64A') + '</span><span class="sep"></span><span><b>Olá, Vizinho!</b><small>Gestão · Comida caseira</small></span></button>' +
       '<span class="top-sp"></span><div class="top-acts">' +
         temaBotao() +
         '<button class="btn" data-a="msg-semana" title="Mensagem da semana">' + ic('megafone') + '<span class="lbl">Avisar vizinhos</span></button>' +
@@ -1378,7 +1403,7 @@ function seletorDia() {
     return '<button class="' + cls + '" data-a="dia" data-d="' + x + '" aria-pressed="' + (x === foco) + '">' +
       '<span class="dd">' + DIAS[d.getDay()].slice(0, 3) + '<em>' + quando + '</em></span>' +
       '<span class="dn"><b>' + String(d.getDate()).padStart(2, '0') + '</b>' + MES[d.getMonth()] + '</span>' +
-      '<span class="dp">' + (n ? n + ' ' + plural(n, 'pedido') : 'sem pedidos') + '</span>' +
+      '<span class="dp">' + esc((PRATO_INFO[pratoDoDia(x)] || PRATO_INFO.Feijoada).nome) + '<small>' + (n ? n + ' ' + plural(n, 'pedido') : 'sem pedidos') + '</small></span>' +
       '<i class="dbar"><s style="width:' + Math.min(100, Math.round(por / cap * 100)) + '%"></s></i>' +
       '<span class="dq">' + qt(por, 1) + '/' + cap + ' porções' + (fat ? ' · ' + brl(fat).replace(/,\d\d$/, '') : '') + '</span></button>';
   }).join('');
@@ -1401,9 +1426,9 @@ VISTAS.inicio = function () {
   ps.forEach(function (p) { (p.itens || []).forEach(function (i) { qtdPorItem[i.nome] = (qtdPorItem[i.nome] || 0) + i.qtd; }); });
   const maxQ = Math.max.apply(null, Object.keys(qtdPorItem).map(function (k) { return qtdPorItem[k]; }).concat([1]));
   const h = banner({
-    chip: 'Próxima feijoada · ' + diaLongo(foco), ola: ps.length ? '' : 'Olá, vizinho!',
+    chip: (PRATO_INFO[pratoDoDia(foco)] || PRATO_INFO.Feijoada).nome + ' · ' + diaLongo(foco), ola: ps.length ? '' : 'Olá, vizinho!',
     manchete: ps.length ? '<em>' + qt(porc, 1) + ' ' + plural(porc, 'porção', 'porções') + '</em> ' + plural(porc, 'encomendada', 'encomendadas') + ' para ' + esc(diasAte(foco) === 0 ? 'hoje' : diaSemana(foco)) + '.'
-      : 'A panela de ' + esc(diaSemana(foco)) + ' ainda está <em>esperando o primeiro pedido</em>.',
+      : 'A cozinha de ' + esc(diaSemana(foco)) + ' ainda está <em>esperando o primeiro pedido</em>.',
     texto: (atr.length ? '<b style="color:#F4A08F">' + atr.length + ' ' + plural(atr.length, 'pedido atrasado', 'pedidos atrasados') + '</b> de dias anteriores ainda não foram entregues. ' : '') +
       (sobra > 0 ? 'Cabem mais <b>' + qt(sobra, 1) + ' ' + plural(sobra, 'porção', 'porções') + '</b> na panela. Encomendas até ' + esc(aj().prazo) + '.' : porc ? '<b>Panela cheia!</b> Se quiser vender mais, aumente a capacidade em Ajustes.' : ''),
     stats: [
@@ -1526,14 +1551,14 @@ function calendarioVendas() {
     const cls = 'cal-d' + (venda ? ' venda' : '') + (n ? ' tem' : '') + (x === S.d.hoje ? ' hoje' : '') + (x === foco ? ' on' : '') + (x < S.d.hoje ? ' foi' : '');
     cel += '<button class="' + cls + '" data-a="cal-dia" data-d="' + x + '"><span class="cn">' + d + '</span>' +
       (n ? '<b>' + n + ' ' + plural(n, 'pedido') + '</b><i class="dbar"><s style="width:' + Math.min(100, Math.round(por / cap * 100)) + '%"></s></i><small>' + qt(por, 1) + ' porç. · ' + brl(fat).replace(/,\d\d$/, '') + '</small>'
-        : venda ? '<small class="cv">' + (x >= S.d.hoje ? 'dia de feijoada' : 'sem pedidos') + '</small>' : '') + '</button>';
+        : venda ? '<small class="cv">' + (x >= S.d.hoje ? esc((PRATO_INFO[pratoDoDia(x)] || PRATO_INFO.Feijoada).curto) : 'sem pedidos') + '</small>' : '') + '</button>';
   }
   const mesAnt = new Date(y, m - 1, 1), mesProx = new Date(y, m + 1, 1), chave = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
   return '<div class="panel cal"><div class="cal-h"><button class="btn ghost icon" data-a="cal-mes" data-m="' + chave(mesAnt) + '" aria-label="Mês anterior">' + ic('seta-esq') + '</button>' +
     '<h3 class="h3">' + MESES[m] + ' de ' + y + '</h3><button class="btn ghost icon" data-a="cal-mes" data-m="' + chave(mesProx) + '" aria-label="Próximo mês">' + ic('seta') + '</button>' +
     '<span class="grow"></span><span class="cal-tot"><b>' + pedMes + '</b> ' + plural(pedMes, 'pedido') + ' em <b>' + vendas + '</b> ' + plural(vendas, 'dia', 'dias') + ' · <b>' + brl(fatMes) + '</b></span></div>' +
     '<div class="cal-g">' + ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'].map(function (s, i) { return '<div class="cal-s' + (diasVendaLista().indexOf(i) >= 0 ? ' venda' : '') + '">' + s + '</div>'; }).join('') + cel + '</div>' +
-    '<p class="dica" style="margin:12px 0 0">Os dias de feijoada (marcados em Ajustes) ficam em destaque. Toque num dia para ver os pedidos dele em lista.</p></div>';
+    '<p class="dica" style="margin:12px 0 0">Os dias de venda (marcados em Ajustes) ficam em destaque, com o prato de cada um. Toque num dia para ver os pedidos dele em lista.</p></div>';
 }
 function cartaoPedido(p) {
   const at = atrasado(p), i = ST.findIndex(function (s) { return s.id === p.status; }), st = ST[i];
@@ -1562,31 +1587,32 @@ function arred(q, un) {
 function planoDia(x) {
   const ps = doDia(x), enc = soma(ps, porcoes), plan = Math.max(enc, S.plano[x] || 0);
   const marm = soma(ps, marmitas) + Math.ceil(plan - enc);
-  return { ps: ps, enc: enc, plan: plan, marm: marm, panelas: plan / Math.max(1, aj().rende) };
+  const prato = pratoDoDia(x);
+  return { ps: ps, enc: enc, plan: plan, marm: marm, prato: prato, rende: rendeDe(prato), panelas: plan / rendeDe(prato) };
 }
 function listaCompras(pl) {
-  return S.d.insumos.map(function (i) {
+  return insDoPrato(pl.prato || 'Feijoada').map(function (i) {
     const bruto = i.tipo === 'porcao' ? i.qtd * pl.marm : i.qtd * pl.panelas, q = arred(bruto, i.unidade);
     return { i: i, q: q, valor: i.preco != null ? q * i.preco : null };
   }).filter(function (x) { return x.q > 0; });
 }
 VISTAS.cozinha = function () {
-  const foco = diaFoco(), pl = planoDia(foco), rende = aj().rende, lista = listaCompras(pl);
+  const foco = diaFoco(), pl = planoDia(foco), rende = pl.rende, lista = listaCompras(pl), PI = PRATO_INFO[pl.prato] || PRATO_INFO.Feijoada;
   const extras = {}, mont = {};
   pl.ps.forEach(function (p) { (p.itens || []).forEach(function (i) { (i.porcoes > 0 ? mont : extras)[i.nome] = ((i.porcoes > 0 ? mont : extras)[i.nome] || 0) + i.qtd; }); });
   const totalCompra = soma(lista, function (x) { return x.valor; });
   let h = banner({
-    chip: 'Cozinha · ' + diaLongo(foco), compacto: true, itens: true,
-    manchete: '<em>' + qt(pl.plan, 1) + ' ' + plural(pl.plan, 'porção', 'porções') + '</em> = ' + qt(pl.panelas, 1) + ' ' + plural(pl.panelas, 'panela') + ' da receita de ' + rende + '.',
+    chip: 'Cozinha · ' + PI.nome + ' · ' + diaLongo(foco), compacto: true, itens: true,
+    manchete: '<em>' + qt(pl.plan, 1) + ' ' + plural(pl.plan, 'porção', 'porções') + '</em> = ' + qt(pl.panelas, 1) + ' ' + plural(pl.panelas, PI.lote[0], PI.lote[1]) + ' da receita de ' + rende + '.',
     texto: pl.plan > pl.enc ? 'Você está cozinhando <b>' + qt(pl.plan - pl.enc, 1) + ' a mais</b> do que foi encomendado, para quem pedir na hora.' : 'A lista abaixo já está na medida dos pedidos. Se quiser fazer uma sobra para vender na hora, aumente as porções.',
     stats: [
       { v: String(pl.marm), l: plural(pl.marm, 'marmita', 'marmitas') + ' para montar' },
       dono() ? { v: brl(totalCompra), l: 'de ingredientes e embalagens' } : null,
-      dono() ? { v: brl(custoPorcao() + custoEmbalagem()), l: 'custo de 1 porção com embalagem' } : null,
+      dono() ? { v: brl(custoPorcao(pl.prato) + custoEmbalagem(pl.prato)), l: 'custo de 1 porção com embalagem' } : null,
     ],
   });
   h += '<div class="toolbar">' + seletorDia() + '</div>';
-  h += '<div class="cols2"><div class="panel"><div class="panel-h"><h3 class="h3">Lista de compras</h3><small>' + esc(diaLongo(foco)) + '</small>' +
+  h += '<div class="cols2"><div class="panel"><div class="panel-h"><h3 class="h3">Lista de compras</h3><small>' + esc(PI.curto + ' · ' + diaLongo(foco)) + '</small>' +
     '<a class="btn sm wa" target="_blank" rel="noopener" href="' + esc(wa('', textoLista(foco, pl, lista))) + '">' + ic('whats') + 'Mandar lista</a></div>' +
     '<div class="plano"><span style="font-weight:700">Cozinhar para</span><input class="input num" inputmode="numeric" data-plano="' + foco + '" value="' + qt(pl.plan, 1) + '" aria-label="Porções"><span class="dica">porções (encomendadas: ' + qt(pl.enc, 1) + ')</span></div>' +
     '<div class="lista-g" style="margin-top:16px">' + (lista.length ? S.d.listas.grupos.map(function (g) {
@@ -1619,13 +1645,14 @@ function jeitoDoDia(ps) {
       : '<div class="empty">Todas as marmitas vão completas neste dia.</div>') + '</div>';
 }
 function textoLista(x, pl, lista) {
-  return 'Lista de compras · feijoada de ' + diaSemana(x) + ' ' + dataBr(x) + ' (' + qt(pl.plan, 1) + ' porções)\n\n' + S.d.listas.grupos.map(function (g) {
+  return 'Lista de compras · ' + (PRATO_INFO[pl.prato] || PRATO_INFO.Feijoada).curto + ' de ' + diaSemana(x) + ' ' + dataBr(x) + ' (' + qt(pl.plan, 1) + ' porções)\n\n' + S.d.listas.grupos.map(function (g) {
     const it = lista.filter(function (y) { return y.i.grupo === g; });
     return it.length ? g.toUpperCase() + '\n' + it.map(function (y) { return '☐ ' + y.i.nome + ': ' + qt(y.q) + ' ' + y.i.unidade; }).join('\n') : '';
   }).filter(Boolean).join('\n\n');
 }
-function fichaTecnica() {
-  const rende = aj().rende, panela_ = S.d.insumos.filter(function (i) { return i.tipo !== 'porcao'; }), porcao = S.d.insumos.filter(function (i) { return i.tipo === 'porcao'; });
+function fichaTecnica(prato) {
+  prato = prato || 'Feijoada';
+  const rende = rendeDe(prato), panela_ = insDoPrato(prato).filter(function (i) { return i.tipo !== 'porcao'; }), porcao = insDoPrato(prato).filter(function (i) { return i.tipo === 'porcao'; });
   const linha = function (i) {
     return '<tr class="click" data-a="ins-abrir" data-id="' + i.id + '"><td><b>' + esc(i.nome) + '</b><br><small class="dica">' + esc(i.grupo) + '</small></td><td class="r num" data-l="Qtd:">' + qt(i.qtd, 3) + ' ' + esc(i.unidade) + '</td>' +
       '<td class="r num" data-l="Preço:">' + brl(i.preco) + '/' + esc(i.unidade) + '</td><td class="r num" data-l="Custo:"><b>' + brl(i.preco * i.qtd) + '</b></td></tr>';
@@ -1655,23 +1682,30 @@ function margemDe(c) { return c.preco ? (c.preco - custoItem(c)) / c.preco : 0; 
 function alvoMargem() { return Math.max(.1, Math.min(.9, (Number(aj().margemAlvo) || 60) / 100)); }
 function precoSugerido(c) { const v = custoItem(c) / (1 - alvoMargem()); return Math.max(.9, Math.ceil(v - .9) + .9); }
 function corMargem(m) { const a = alvoMargem(); return m >= a ? 'ok' : m >= a - .15 ? 'warn' : 'bad'; }
+function pratoPrecos() { return pratosLista().indexOf(S.pratoPreco) >= 0 ? S.pratoPreco : 'Feijoada'; }
+function abasPrato() {
+  return '<div class="seg" role="group" aria-label="Prato" style="margin:0 0 14px">' + pratosLista().map(function (k) {
+    return '<button data-a="prato-precos" data-p="' + k + '" aria-pressed="' + (k === pratoPrecos()) + '">' + esc((PRATO_INFO[k] || { nome: k }).nome) + '</button>';
+  }).join('') + '</div>';
+}
 VISTAS.precos = function () {
+  const pr = pratoPrecos(), PI = PRATO_INFO[pr] || PRATO_INFO.Feijoada;
   const ativos = S.d.cardapio.filter(function (c) { return c.ativo && c.preco; });
   const media = ativos.length ? soma(ativos, margemDe) / ativos.length : 0, alvo = alvoMargem();
   const abaixo = ativos.filter(function (c) { return margemDe(c) < alvo - .005; });
   return banner({
     chip: 'Preços e custos', compacto: true,
-    manchete: '1 porção completa custa <em>' + brl(custoPorcao() + custoEmbalagem()) + '</em>.',
+    manchete: '1 porção de ' + esc(PI.curto) + ' custa <em>' + brl(custoPorcao(pr) + custoEmbalagem(pr)) + '</em>.',
     texto: 'Lance cada compra que fizer: o custo da porção e a margem de cada item do cardápio se recalculam sozinhos.',
-    stats: [{ v: brl(custoPorcao()), l: 'comida de 1 porção' }, { v: brl(custoEmbalagem()), l: 'embalagem por marmita' },
+    stats: [{ v: brl(custoPorcao(pr)), l: 'comida de 1 porção' }, { v: brl(custoEmbalagem(pr)), l: 'embalagem por marmita' },
       { v: Math.round(media * 100) + '%', l: 'margem média (meta ' + Math.round(alvo * 100) + '%)', bom: media >= alvo, ruim: media < alvo - .15 }],
     acoes: '<button class="btn cta" data-a="compra-nova">' + ic('mais') + 'Registrar compra</button>',
-  }) +
+  }) + abasPrato() +
   '<div class="sec"><h2>Cardápio: preço, custo e margem</h2><small>' + (abaixo.length ? abaixo.length + ' ' + plural(abaixo.length, 'item abaixo', 'itens abaixo') + ' da meta de ' + Math.round(alvo * 100) + '%' : 'todos os itens na meta de ' + Math.round(alvo * 100) + '%') + '</small><span class="grow"></span><button class="btn sm" data-a="item-novo">' + ic('mais') + 'Item</button></div>' +
   '<div class="panel rolar"><table class="tab resp"><thead><tr><th>Item</th><th class="r">Custo</th><th class="r">Preço</th><th class="r">Sobra</th><th class="r">Margem</th><th class="r">Preço para a meta</th></tr></thead><tbody>' +
-  S.d.cardapio.map(function (c) {
+  S.d.cardapio.filter(function (c) { return c.categoria === pr || (!ehPratoCat(c.categoria) && itemNoPrato(c, pr)); }).map(function (c) {
     const cu = custoItem(c), mg = margemDe(c), sug = precoSugerido(c);
-    const det = c.porcoes > 0 ? qt(c.porcoes) + ' ' + plural(c.porcoes, 'porção', 'porções') + ' × ' + brl(custoPorcao()) + ' + embalagem ' + brl(custoEmbalagem()) + (c.custo ? ' + ' + brl(c.custo) : '') : 'custo do pote: ' + brl(c.custo || 0);
+    const pc = pratoDoItem(c), det = c.porcoes > 0 ? qt(c.porcoes) + ' ' + plural(c.porcoes, 'porção', 'porções') + ' de ' + (PRATO_INFO[pc] || PRATO_INFO.Feijoada).curto + ' × ' + brl(custoPorcao(pc)) + ' + embalagem ' + brl(custoEmbalagem(pc)) + (c.custo ? ' + ' + brl(c.custo) : '') : 'custo do pote: ' + brl(c.custo || 0);
     const usar = c.preco >= sug - .05 ? '<span class="dica">' + (c.preco > sug + .05 ? 'acima da meta' : 'na meta') + '</span>' : '<button class="btn sm" data-a="preco-usar" data-id="' + c.id + '" data-v="' + sug.toFixed(2) + '">Usar ' + brl(sug) + '</button>';
     return '<tr class="click" data-a="item-abrir" data-id="' + c.id + '"' + (c.ativo ? '' : ' style="opacity:.5"') + '><td><b>' + esc(c.nome) + '</b>' + (c.ativo ? '' : ' <span class="chip">fora do cardápio</span>') + '<br><small class="dica">' + esc(det) + '</small></td>' +
       '<td class="r num" data-l="Custo:">' + brl(cu) + '</td><td class="r num" data-l="Preço:"><b>' + brl(c.preco) + '</b></td><td class="r num" data-l="Sobra:">' + brl(c.preco - cu) + '</td>' +
@@ -1681,28 +1715,35 @@ VISTAS.precos = function () {
     '<small>Margem = o que sobra do preço depois de pagar ingredientes e embalagem. Gás, entrega e anúncios ficam no Caixa.</small></label><button class="btn" data-a="alvo-salvar">Salvar meta</button></form>' +
   precosCompras();
 };
+// Extra entra na aba do prato com que ele sai (pelos dias marcados); sem dias, aparece em todas.
+function itemNoPrato(c, pr) {
+  if (!c.dias || !c.dias.length) return true;
+  return S.d.cardapio.some(function (x) { return x.categoria === pr && x.porcoes > 0 && (!x.dias || !x.dias.length || x.dias.some(function (w) { return c.dias.indexOf(w) >= 0; })); });
+}
 function precosCompras() {
-  const rende = aj().rende;
-  return '<div class="sec"><h2>Compras e ingredientes</h2><small>preço de cada ingrediente pela última compra · a receita rende ' + rende + ' porções</small><span class="grow"></span><button class="btn sm" data-a="ins-novo">' + ic('mais') + 'Ingrediente</button></div>' +
+  const pr = pratoPrecos(), rende = rendeDe(pr), PI = PRATO_INFO[pr] || PRATO_INFO.Feijoada;
+  return '<div class="sec"><h2>Compras e ingredientes · ' + esc(PI.nome) + '</h2><small>preço de cada ingrediente pela última compra · embalagem vale para todos os pratos</small><span class="grow"></span><button class="btn sm" data-a="ins-novo" data-p="' + pr + '">' + ic('mais') + 'Ingrediente</button></div>' +
+    '<form class="panel alvo" id="frende" onsubmit="return false" style="margin-bottom:14px"><label class="field"><span>Uma ' + esc(PI.lote[0]) + ' da receita de ' + esc(PI.curto) + ' rende</span><span class="alvo-in"><input name="rende" inputmode="numeric" value="' + rende + '"><b>porções</b></span>' +
+      '<small>As quantidades abaixo são para uma ' + esc(PI.lote[0]) + ' inteira.</small></label><button class="btn" data-a="rende-salvar" data-p="' + pr + '">Salvar</button></form>' +
     S.d.listas.grupos.map(function (g) {
-      const it = S.d.insumos.filter(function (i) { return i.grupo === g; });
+      const it = insDoPrato(pr).filter(function (i) { return i.grupo === g; });
       if (!it.length) return '';
       return '<div class="panel rolar"><div class="panel-h"><h3 class="h3">' + esc(g) + '</h3></div><table class="tab resp"><thead><tr><th>Ingrediente</th><th class="r">Preço</th><th class="r">Na receita</th><th class="r">Última compra</th><th class="r"></th></tr></thead><tbody>' +
         it.map(function (i) {
           const u = i.ultimaCompra, varia = u && u.antes ? (i.preco - u.antes) / u.antes : 0;
           const ult = u ? dataBr(u.data) + ' · ' + brl(u.valor) + ' por ' + qt(u.qtd, 3) + ' ' + esc(i.unidade) + (Math.abs(varia) >= .005 ? ' <span class="chip ' + (varia > 0 ? 'bad' : 'ok') + '">' + (varia > 0 ? '↑' : '↓') + ' ' + Math.round(Math.abs(varia) * 100) + '%</span>' : '') : '<span class="dica">ainda sem compra</span>';
           return '<tr class="click" data-a="ins-abrir" data-id="' + i.id + '"><td><b>' + esc(i.nome) + '</b><br><small class="dica">' + (i.tipo === 'porcao' ? 'em cada marmita' : 'na panela') + '</small></td>' +
-            '<td class="r num" data-l="Preço:"><b>' + brl(i.preco) + '</b>/' + esc(i.unidade) + '</td>' +
+            '<td class="r num" data-l="Preço:"><b>' + brl(i.preco) + '</b>/' + esc(i.unidade) + (pratoIns(i) === 'Todos' ? '<br><small class="dica">todos os pratos</small>' : '') + '</td>' +
             '<td class="r num" data-l="Na receita:">' + qt(i.qtd, 3) + ' ' + esc(i.unidade) + ' = ' + brl(i.preco * i.qtd) + '</td>' +
             '<td class="r" data-l="Última compra:">' + ult + '</td>' +
             '<td class="r"><button class="btn sm" data-a="compra-nova" data-id="' + i.id + '">' + ic('mais') + 'Comprei</button></td></tr>';
         }).join('') + '</tbody></table></div>';
     }).join('') +
-    '<div class="panel"><div class="nums"><div><b class="num">' + brl(custoPanela()) + '</b><small>panela inteira (' + rende + ' porções)</small></div><div><b class="num">' + brl(custoPorcao()) + '</b><small>comida de 1 porção</small></div><div><b class="num">' + brl(custoPorcao() + custoEmbalagem()) + '</b><small>porção completa com embalagem</small></div></div></div>';
+    '<div class="panel"><div class="nums"><div><b class="num">' + brl(custoPanela(pr)) + '</b><small>' + esc(PI.lote[0]) + ' inteira (' + rende + ' porções)</small></div><div><b class="num">' + brl(custoPorcao(pr)) + '</b><small>comida de 1 porção</small></div><div><b class="num">' + brl(custoPorcao(pr) + custoEmbalagem(pr)) + '</b><small>porção completa com embalagem</small></div></div></div>';
 }
 function calcItem() {
   const box = document.getElementById('calc'); if (!box) return;
-  const f = form(), c = { porcoes: lerNum(f.porcoes), custo: lerNum(f.custo), preco: lerNum(f.preco) }, cu = custoItem(c), mg = margemDe(c);
+  const f = form(), c = { porcoes: lerNum(f.porcoes), custo: lerNum(f.custo), preco: lerNum(f.preco), categoria: f.categoria }, cu = custoItem(c), mg = margemDe(c);
   box.innerHTML = '<span>Custo <b class="num">' + brl(cu) + '</b></span><span>Sobra <b class="num">' + brl(c.preco - cu) + '</b></span><span>Margem <b class="chip ' + (c.preco ? corMargem(mg) : '') + '">' + Math.round(mg * 100) + '%</b></span><span>Para a meta de ' + Math.round(alvoMargem() * 100) + '%: <b class="num">' + brl(precoSugerido(c)) + '</b></span>';
 }
 function calcCompra() {
@@ -1713,9 +1754,9 @@ function calcCompra() {
   const valor = lerNum(v.valor), q = lerNum(v.quantidade);
   if (!(valor > 0 && q > 0)) { box.innerHTML = '<span>Hoje: <b class="num">' + brl(i.preco) + '</b>/' + esc(i.unidade) + '</span><span class="dica">Coloque quanto pagou e quanto veio.</span>'; return; }
   const novo = valor / q, varia = i.preco ? (novo - i.preco) / i.preco : 0;
-  const antes = custoPorcao() + custoEmbalagem(), dif = (novo - i.preco) * i.qtd / (i.tipo === 'porcao' ? 1 : Math.max(1, aj().rende)), depois = antes + dif;
+  const pr = pratoIns(i) === 'Todos' ? pratoPrecos() : pratoIns(i), antes = custoPorcao(pr) + custoEmbalagem(pr), dif = (novo - i.preco) * i.qtd / (i.tipo === 'porcao' ? 1 : rendeDe(pr)), depois = antes + dif;
   box.innerHTML = '<span>Sai <b class="num">' + brl(novo) + '</b>/' + esc(i.unidade) + (i.preco ? ' <b class="chip ' + (varia > 0.005 ? 'bad' : varia < -0.005 ? 'ok' : '') + '">' + (varia >= 0 ? '+' : '−') + Math.round(Math.abs(varia) * 100) + '%</b>' : '') + '</span>' +
-    '<span>Porção completa: <b class="num">' + brl(antes) + '</b> → <b class="num">' + brl(depois) + '</b></span>';
+    '<span>Porção completa de ' + esc((PRATO_INFO[pr] || PRATO_INFO.Feijoada).curto) + ': <b class="num">' + brl(antes) + '</b> → <b class="num">' + brl(depois) + '</b></span>';
 }
 
 // ---------- Vizinhos ----------
@@ -1728,7 +1769,7 @@ VISTAS.vizinhos = function () {
   const max = top.length ? st[top[0].id].total : 1;
   return banner({
     chip: 'Vizinhos', compacto: true,
-    manchete: '<em>' + comPedido.length + ' ' + plural(comPedido.length, 'vizinho', 'vizinhos') + '</em> já ' + plural(comPedido.length, 'provou', 'provaram') + ' a feijoada.',
+    manchete: '<em>' + comPedido.length + ' ' + plural(comPedido.length, 'vizinho', 'vizinhos') + '</em> já ' + plural(comPedido.length, 'provou', 'provaram') + ' a nossa comida.',
     texto: comPedido.length ? Math.round(voltaram.length / comPedido.length * 100) + '% voltaram e pediram de novo. Quem volta é quem paga as contas: trate bem esses vizinhos.' : 'Cadastre os vizinhos que já pediram de você para acompanhar quem volta.',
     stats: [{ v: String(voltaram.length), l: 'pediram 2 vezes ou mais', bom: voltaram.length > 0 }, { v: brl(ticket), l: 'por pedido, em média' }, { v: String(sum), l: 'sumidos há 3+ semanas', ruim: sum > 0 }],
     acoes: '<button class="btn cta" data-a="msg-semana">' + ic('megafone') + 'Mensagem da semana</button>' + (podeEditar() ? '<button class="btn" data-a="viz-novo">' + ic('mais') + 'Novo vizinho</button>' : ''),
@@ -1823,7 +1864,7 @@ VISTAS.ajustes = function () {
     '<label class="field"><span>Chave Pix</span><input name="pix" value="' + esc(a.pix) + '" placeholder="+5511999999999, e-mail ou CPF"><small>Celular com +55 na frente. Com a chave, o cardápio mostra o QR Code do Pix com o valor do pedido.</small></label>' +
     '<label class="field"><span>Nome do titular do Pix</span><input name="pixNome" value="' + esc(a.pixNome || '') + '" placeholder="Como aparece no banco"></label>' +
     '<label class="field"><span>Cidade do titular</span><input name="pixCidade" value="' + esc(a.pixCidade || '') + '"></label>' +
-    '<div class="field full"><span>Dias de feijoada</span><div class="dias-sem">' + DIAS.map(function (d, i) { return '<label class="check"><input type="checkbox" name="dv' + i + '"' + (diasVendaLista().indexOf(i) >= 0 ? ' checked' : '') + '>' + d + '</label>'; }).join('') + '</div><small>O cardápio online sempre abre para o próximo dia marcado.</small></div>' +
+    '<div class="field full"><span>Dias de venda</span><div class="dias-sem">' + DIAS.map(function (d, i) { return '<label class="check"><input type="checkbox" name="dv' + i + '"' + (diasVendaLista().indexOf(i) >= 0 ? ' checked' : '') + '>' + d + '</label>'; }).join('') + '</div><small>O cardápio online mostra os dias marcados da semana, cada um com o seu prato (o dia de cada item fica no próprio item).</small></div>' +
     '<label class="field"><span>Encomendas até</span><input name="prazo" value="' + esc(a.prazo) + '" placeholder="sexta, 20h"></label>' +
     '<label class="field"><span>Horário de entrega</span><input name="horario" value="' + esc(a.horario) + '" placeholder="a partir das 12h"></label>' +
     '<label class="field"><span>Capacidade da panela (porções por dia)</span><input name="capacidade" inputmode="numeric" value="' + a.capacidade + '"></label>' +
@@ -1875,12 +1916,17 @@ function ondeEntrega(p) {
   return endereco(p) ? '🏢 *Entrega:* ' + endereco(p) : '🏢 *Entrega* no seu ap';
 }
 function msgSemana(v) {
-  const foco = proxVenda(), feij = S.d.cardapio.filter(function (c) { return c.ativo && c.categoria === 'Feijoada'; }), resto = S.d.cardapio.filter(function (c) { return c.ativo && c.categoria !== 'Feijoada'; });
-  const link = linkCardapio();
+  const link = linkCardapio(), EMO = { Feijoada: '🍲', Lasanha: '🍝', Peixe: '🐟' };
+  const dias = proximasVendas(7).filter(function (x) { return diasAte(x) < 7; });
+  const doDiaSem = function (x) { const w = dt(x).getDay(); return S.d.cardapio.filter(function (c) { return c.ativo && (!c.dias || !c.dias.length || c.dias.indexOf(w) >= 0); }); };
+  const blocos = dias.map(function (x) {
+    const pr = pratoDoDia(x), its = doDiaSem(x), pratos = its.filter(function (c) { return c.porcoes > 0 && c.categoria !== 'Extras'; }), extras = its.filter(function (c) { return !(c.porcoes > 0 && c.categoria !== 'Extras'); });
+    return (EMO[pr] || '🍽️') + ' *' + cap(diaSemana(x)) + ' (' + dataBr(x) + '): ' + (PRATO_INFO[pr] || PRATO_INFO.Feijoada).nome + '*' + (pr === 'Feijoada' ? '\n' + aj().prato : '') + '\n' +
+      pratos.map(function (c) { return '• ' + c.nome + ' — *' + brl(c.preco) + '*'; }).join('\n') +
+      (extras.length ? '\n➕ À parte: ' + extras.map(function (c) { return c.nome + ' ' + brl(c.preco); }).join(' · ') : '');
+  });
   return (v ? 'Olá, ' + primeiroNome(v.nome) + '! 👋' : 'Olá, vizinho! 👋') +
-    '\n\n🍲 *' + cap(diaSemana(foco)) + ' (' + dataBr(foco) + ') tem Feijoada Light!*\n' + aj().prato +
-    '\n\n📋 *Cardápio*\n' + feij.map(function (c) { return '• ' + c.nome + ' — *' + brl(c.preco) + '*'; }).join('\n') +
-    (resto.length ? '\n\n➕ *Para acompanhar*\n' + resto.map(function (c) { return '• ' + c.nome + ' — *' + brl(c.preco) + '*'; }).join('\n') : '') +
+    '\n\n📋 *Cardápio da semana*\n\n' + blocos.join('\n\n') +
     '\n\n🛵 Entregamos no seu ap ' + aj().horario + '\n💳 Pix, cartão ou dinheiro\n⏳ A panela é limitada: garanta a sua!' +
     (link ? '\n\n👉 *Peça pelo cardápio:* ' + link : '\n\n👉 É só responder com o pedido e o seu bloco e apto.') +
     '\n\nObrigado pela preferência! 🧡' + assinatura();
@@ -1894,13 +1940,13 @@ function msgConfirma(p) {
     '\n\nQualquer dúvida, é só chamar por aqui. Obrigado pela preferência! 🧡' + assinatura();
 }
 function msgSaiu(p) {
-  if (p.entrega === 'retirada') return 'Olá, ' + primeiroNome(p.nome) + '! 🍲\n\nSua *Feijoada Light* está pronta e quentinha. Pode vir buscar!' + (!p.pago ? '\n\n💰 *Total: ' + brl(p.total) + '*' + (linhaPagamento(p) ? '\n' + linhaPagamento(p) : '') : '') + '\n\nBom apetite! 😋' + assinatura();
-  return 'Olá, ' + primeiroNome(p.nome) + '! 🛵\n\nSua *Feijoada Light* acabou de sair e já está a caminho ' + (p.entrega === 'envio' ? 'do seu endereço' : endereco(p) ? 'do ' + endereco(p) : 'do seu ap') + '. 🍲' +
+  if (p.entrega === 'retirada') return 'Olá, ' + primeiroNome(p.nome) + '! 🍲\n\nSeu pedido de *' + (PRATO_INFO[pratoDoPedido(p)] || PRATO_INFO.Feijoada).nome + '* está pronto e quentinho. Pode vir buscar!' + (!p.pago ? '\n\n💰 *Total: ' + brl(p.total) + '*' + (linhaPagamento(p) ? '\n' + linhaPagamento(p) : '') : '') + '\n\nBom apetite! 😋' + assinatura();
+  return 'Olá, ' + primeiroNome(p.nome) + '! 🛵\n\nSeu pedido de *' + (PRATO_INFO[pratoDoPedido(p)] || PRATO_INFO.Feijoada).nome + '* acabou de sair e já está a caminho ' + (p.entrega === 'envio' ? 'do seu endereço' : endereco(p) ? 'do ' + endereco(p) : 'do seu ap') + '. 🍲' +
     (!p.pago ? '\n\n💰 *Total: ' + brl(p.total) + '*' + (linhaPagamento(p) ? '\n' + linhaPagamento(p) : '') : '') + '\n\nBom apetite! 😋' + assinatura();
 }
 function msgCobra(p) {
   const pg = linhaPagamento(p);
-  return 'Olá, ' + primeiroNome(p.nome) + '! Tudo bem? 😊\n\nPassando para lembrar do pagamento da sua feijoada de ' + dataBr(p.data) + ' (pedido nº ' + p.numero + '):\n💰 *Total: ' + brl(p.total) + '*' +
+  return 'Olá, ' + primeiroNome(p.nome) + '! Tudo bem? 😊\n\nPassando para lembrar do pagamento do seu pedido de ' + dataBr(p.data) + ' (pedido nº ' + p.numero + '):\n💰 *Total: ' + brl(p.total) + '*' +
     (pg ? '\n\n' + pg : '') + '\n\nSe já pagou, pode desconsiderar esta mensagem. Obrigado! 🧡' + assinatura();
 }
 function msgSaudade(v) {
@@ -2099,9 +2145,10 @@ function abrirItem(c) {
     corpo: '<div class="g2"><label class="field full"><span>Nome</span><input name="nome" value="' + esc(c.nome) + '"></label>' +
       '<label class="field"><span>Categoria</span><select name="categoria">' + S.d.listas.categorias.map(function (x) { return '<option' + (x === c.categoria ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
       '<label class="field"><span>Preço (R$)</span><input name="preco" inputmode="decimal" data-calc value="' + esc(dinheiroInput(c.preco)) + '"></label>' +
-      '<label class="field"><span>Porções da panela que usa</span><input name="porcoes" inputmode="decimal" data-calc value="' + qt(c.porcoes) + '"><small>P = 1, M = 1,3, G = 2, Família = 4. Adicionais e bebidas: 0.</small></label>' +
+      '<label class="field"><span>Porções da receita que usa</span><input name="porcoes" inputmode="decimal" data-calc value="' + qt(c.porcoes) + '"><small>P = 1, M = 1,3, G = 2, Família = 4. Adicionais e bebidas: 0.</small></label>' +
       '<label class="field"><span>Custo fora da panela (R$)</span><input name="custo" inputmode="decimal" data-calc value="' + esc(dinheiroInput(c.custo)) + '"><small>Só para extras e bebidas (ex.: a lata custou R$ 3).</small></label>' +
       '<label class="field full"><span>Descrição</span><input name="descricao" value="' + esc(c.descricao) + '"></label>' +
+      '<div class="field full"><span>Dias em que aparece</span><div class="dias-sem">' + DIAS.map(function (d, i) { return '<label class="check"><input type="checkbox" name="di' + i + '"' + ((c.dias || []).indexOf(i) >= 0 ? ' checked' : '') + '>' + d + '</label>'; }).join('') + '</div><small>Nenhum marcado = aparece em todo dia de venda.</small></div>' +
       '<label class="check full"><input type="checkbox" name="ativo"' + (c.ativo ? ' checked' : '') + '>Está no cardápio</label></div><div class="calc" id="calc"></div>',
     rodape: '<span class="grow"></span><button class="btn ghost" data-a="fechar">Cancelar</button><button class="btn primary" data-a="item-salvar" data-id="' + (c.id || '') + '">Salvar</button>',
   });
@@ -2109,10 +2156,12 @@ function abrirItem(c) {
 }
 function abrirInsumo(i) {
   const novo = !i;
-  i = i || { nome: '', unidade: 'kg', preco: 0, qtd: 0, tipo: 'panela', grupo: 'Carnes' };
+  i = i || { nome: '', unidade: 'kg', preco: 0, qtd: 0, tipo: 'panela', grupo: 'Carnes', prato: pratoPrecos() };
+  const pr = pratoIns(i);
   abrirModal({
-    titulo: novo ? 'Novo ingrediente' : esc(i.nome), sub: 'Uma panela da receita rende ' + aj().rende + ' porções (muda em Ajustes).',
+    titulo: novo ? 'Novo ingrediente' : esc(i.nome), sub: pr === 'Todos' ? 'Embalagem: vale para todos os pratos.' : 'Uma ' + (PRATO_INFO[pr] || PRATO_INFO.Feijoada).lote[0] + ' da receita de ' + (PRATO_INFO[pr] || PRATO_INFO.Feijoada).curto + ' rende ' + rendeDe(pr) + ' porções (muda em Preços).',
     corpo: '<div class="g2"><label class="field full"><span>Nome</span><input name="nome" value="' + esc(i.nome) + '"></label>' +
+      '<label class="field full"><span>Receita</span><select name="prato">' + pratosLista().concat(['Todos']).map(function (x) { return '<option value="' + x + '"' + (x === pr ? ' selected' : '') + '>' + (x === 'Todos' ? 'Todos os pratos (embalagem)' : esc((PRATO_INFO[x] || { nome: x }).nome)) + '</option>'; }).join('') + '</select></label>' +
       '<div class="field full"><span>Entra</span>' + segHtml('tipo', i.tipo, [['panela', 'Na panela'], ['porcao', 'Em cada marmita']]) + '</div>' +
       '<label class="field"><span>Quantidade</span><input name="qtd" inputmode="decimal" value="' + qt(i.qtd, 3) + '"></label>' +
       '<label class="field"><span>Unidade</span><select name="unidade">' + S.d.listas.unidades.map(function (u) { return '<option' + (u === i.unidade ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select></label>' +
@@ -2268,10 +2317,17 @@ const ACOES = {
   // cardápio e ficha técnica
   'item-novo': function () { abrirItem(null); },
   'item-abrir': function (d) { abrirItem(itemCard(d.id)); },
-  'item-salvar': async function (d, el) { const f = form(); if (await gravar('salvarItem', [{ id: d.id, nome: f.nome, categoria: f.categoria, descricao: f.descricao, preco: lerNum(f.preco), porcoes: lerNum(f.porcoes), custo: lerNum(f.custo), ativo: f.ativo }], 'Cardápio atualizado.', el)) fecharModal(); },
+  'item-salvar': async function (d, el) { const f = form(); if (await gravar('salvarItem', [{ id: d.id, nome: f.nome, categoria: f.categoria, descricao: f.descricao, preco: lerNum(f.preco), porcoes: lerNum(f.porcoes), custo: lerNum(f.custo), ativo: f.ativo, dias: [0, 1, 2, 3, 4, 5, 6].filter(function (i) { return f['di' + i]; }) }], 'Cardápio atualizado.', el)) fecharModal(); },
   'ins-novo': function () { abrirInsumo(null); },
+  'prato-precos': function (d) { S.pratoPreco = d.p; desenhar(); },
+  'rende-salvar': async function (d, el) {
+    const n = Math.round(lerNum(form('frende').rende));
+    if (!(n >= 1)) { toast('Coloque quantas porções a receita rende.', true); return; }
+    const dados = d.p === 'Feijoada' ? { rende: n } : { rendes: Object.assign({}, aj().rendes, (function () { const o = {}; o[d.p] = n; return o; })()) };
+    await gravar('salvarAjustes', [dados], 'Rendimento salvo.', el);
+  },
   'ins-abrir': function (d) { abrirInsumo(S.d.insumos.find(function (i) { return i.id === d.id; })); },
-  'ins-salvar': async function (d, el) { const f = form(); if (await gravar('salvarInsumo', [{ id: d.id, nome: f.nome, tipo: f.tipo, qtd: lerNum(f.qtd), unidade: f.unidade, preco: lerNum(f.preco), grupo: f.grupo }], 'Ficha técnica atualizada.', el)) fecharModal(); },
+  'ins-salvar': async function (d, el) { const f = form(); if (await gravar('salvarInsumo', [{ id: d.id, nome: f.nome, tipo: f.tipo, qtd: lerNum(f.qtd), unidade: f.unidade, preco: lerNum(f.preco), grupo: f.grupo, prato: f.prato }], 'Ficha técnica atualizada.', el)) fecharModal(); },
   'ins-remover': async function (d) { if (await confirmar('Tirar da ficha técnica?', 'O ingrediente deixa de entrar no custo e na lista de compras.', 'Tirar', true)) gravar('removerInsumo', [d.id], 'Ingrediente retirado.'); },
 
   // caixa
@@ -2383,13 +2439,13 @@ async function mostrarLogin() {
   try { st = await chamarDireto('senhaStatus'); } catch (e) { st = { erro: mensagemErro(e) }; }
   const saud = (hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite') + '!';
   const hoje = new Date(), dataTx = SEM[hoje.getDay()] + ', ' + hoje.getDate() + ' de ' + MES[hoje.getMonth()];
-  const diaDeFeijoada = hoje.getDay() === 3 || hoje.getDay() === 6;
-  const frase = diaDeFeijoada ? 'Hoje tem feijoada! Os pedidos do cardápio chegam direto aqui.' : 'Quarta e sábado tem feijoada. Pedidos, cozinha, vizinhos e caixa num lugar só.';
+  const hojeTem = { 4: 'lasanha', 5: 'peixe', 6: 'feijoada' }[hoje.getDay()];
+  const frase = hojeTem ? 'Hoje tem ' + hojeTem + '! Os pedidos do cardápio chegam direto aqui.' : 'Quinta lasanha, sexta peixe, sábado feijoada. Pedidos, cozinha, vizinhos e caixa num lugar só.';
   const googleOn = !!(st.google && window.OV_API);
   document.getElementById('app').innerHTML = '<div class="lg2">' +
     '<section class="lg2-foto"><img src="../feijoada.jpg" alt="">' +
       '<i class="lg2-deco" style="right:30px;top:26px;width:64px;height:64px;transform:rotate(-24deg)"><svg viewBox="0 0 40 40"><path d="M6 31C9.5 15 21.5 7.5 34.5 8 33.5 21.5 24 31.5 6 31z" fill="#6B7F3A"/><path d="M8.5 29C16 22.5 24 15.5 31.5 10.5" stroke="#AFC274" stroke-width="1.3" fill="none" stroke-linecap="round"/><g stroke="#AFC274" stroke-width="1" stroke-linecap="round" opacity=".8"><path d="M15 23.5l-1-4.5"/><path d="M20 19.5l-.6-5"/><path d="M15.5 23l4.5 1"/><path d="M21 19l4.8.8"/></g></svg></i>' +
-      '<div class="lg2-marca"><span class="sim">' + panela() + '</span><span><b>Olá, Vizinho!</b><small>Gestão · Feijoada Light</small></span></div>' +
+      '<div class="lg2-marca"><span class="sim">' + panela() + '</span><span><b>Olá, Vizinho!</b><small>Gestão · Comida caseira</small></span></div>' +
       '<div class="lg2-ola"><span class="lg2-data">' + esc(dataTx) + '</span><h1>' + esc(saud) + '</h1><p>' + esc(frase) + '</p></div>' +
     '</section>' +
     '<section class="lg2-card"><i class="lg2-deco" style="right:22px;top:-22px;width:58px;height:58px;transform:rotate(-6deg)"><svg viewBox="0 0 40 40"><path d="M4 18h32c0 9-7 16-16 16S4 27 4 18z" fill="#B5652F"/><rect x="15" y="32.5" width="10" height="3" rx="1.5" fill="#8E4A20"/><ellipse cx="20" cy="18" rx="16" ry="4.6" fill="#8E4A20"/><ellipse cx="20" cy="18" rx="13.4" ry="3.2" fill="#3B2229"/><circle cx="15" cy="17.6" r="1.3" fill="#6A4250"/><circle cx="23" cy="18.5" r="1.2" fill="#6A4250"/><circle cx="19" cy="16.8" r="1" fill="#6A4250"/><path d="M9 24c2 4 6 6.5 11 6.5" stroke="#D88E5C" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".75"/></svg></i>' +
