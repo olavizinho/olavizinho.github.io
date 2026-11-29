@@ -361,7 +361,7 @@
   // Fotos reais nos cartões (as que ainda não têm foto usam o desenho).
   const FOTOS = { 'opção p': 'ingredientes/opcao-p.webp', 'opção m': 'ingredientes/opcao-m.webp', 'opção g': 'ingredientes/opcao-g.webp', 'opção família': 'ingredientes/opcao-familia.webp',
     arroz: 'ingredientes/arroz.webp', couve: 'ingredientes/couve.webp', farofa: 'ingredientes/farofa.webp', vinagrete: 'ingredientes/vinagrete.webp', laranja: 'ingredientes/laranja.webp', bisteca: 'ingredientes/bisteca.webp',
-    'marmita 500 ml · lasanha da casa': 'ingredientes/lasanha.webp', 'peixe p': 'ingredientes/peixe.webp' };
+    'marmita 500 ml · lasanha da casa': 'ingredientes/lasanha-capa.webp', 'peixe p': 'ingredientes/peixe.webp' };
   const fotoDe = (nome) => { const n = String(nome || '').toLowerCase(); return FOTOS[n.split(' · ')[0]] || FOTOS[n] || ''; };
   const ehPrato = (it) => it.categoria !== 'Extras' && (it.porcoes || 0) > 0;
   function icExtra(nome) {
