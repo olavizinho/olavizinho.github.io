@@ -552,6 +552,67 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .hero.compacto .viz { align-self: stretch; display: grid; align-items: center; }
 
 /* ---------- cartões de número ---------- */
+.calc { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: #F6EEDF; color: #1B1412; font-size: 13.5px; }
+.calc b.num { font-size: 15.5px; }
+.alvo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px; margin-top: 14px; }
+.alvo .field { flex: 1 1 320px; margin: 0; }
+.alvo-in { display: flex; align-items: center; gap: 8px; } .alvo-in input { max-width: 110px; }
+.dias { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; flex: 1 1 100%; min-width: 0; padding: 2px 0 6px; }
+@media (max-width: 760px) { .dias { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 8px; } .dias::-webkit-scrollbar { display: none; } .dia-c { flex: 0 0 140px; } }
+.dia-c { flex: 0 0 148px; scroll-snap-align: start; display: grid; gap: 4px; align-content: start; text-align: left; padding: 12px 13px 11px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); color: var(--ink); font: inherit; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; }
+.dia-c:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.dia-c .dd { display: flex; justify-content: space-between; gap: 6px; font: 800 10.5px/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.dia-c .dd em { font-style: normal; letter-spacing: .02em; text-transform: none; font-weight: 700; color: var(--ink-3); }
+.dia-c .dn { display: flex; align-items: baseline; gap: 5px; font: 600 13px/1 var(--sans); color: var(--ink-3); }
+.dia-c .dn b { font: 600 30px/1 var(--display); font-stretch: 112%; letter-spacing: -.02em; color: var(--ink); }
+.dia-c .dp { font-weight: 700; font-size: 13.5px; }
+.dia-c .dbar { display: block; height: 6px; border-radius: 99px; background: var(--sunken); overflow: hidden; }
+.dia-c .dbar s { display: block; height: 100%; border-radius: 99px; background: #E5702A; }
+.dia-c .dq { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+.dia-c.hoje .dd { color: #E5702A; }
+.dia-c.foi { background: var(--sunken); box-shadow: none; }
+.dia-c.extra { border-style: dashed; }
+.dia-c.on { background: #213125; border-color: #213125; color: #F7F5F1; box-shadow: 0 14px 30px -16px rgba(23, 34, 25, .7); }
+.dia-c.on .dd, .dia-c.on .dd em, .dia-c.on .dn, .dia-c.on .dq { color: rgba(247, 245, 241, .7); }
+.dia-c.on .dn b { color: #F2C894; }
+.dia-c.on .dbar { background: rgba(255, 255, 255, .14); }
+.dia-c.on .dbar s { background: #F2C894; }
+.dia-c.outro { cursor: default; flex-basis: 170px; box-shadow: none; background: transparent; border-style: dashed; }
+.dia-c.outro input { min-height: 40px; margin-top: 6px; width: 100%; }
+.vistas button { display: inline-flex; align-items: center; gap: 6px; }
+.vistas button svg { width: 15px; height: 15px; }
+.etapa { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; white-space: nowrap; }
+.etapa i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.lista-ped tr.atrasado td:first-child { box-shadow: inset 3px 0 0 #BE3A28; }
+.cal-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.cal-h h3 { margin: 0; min-width: 160px; text-align: center; }
+.cal-h h3::first-letter { text-transform: uppercase; }
+.cal-tot { font-size: 13.5px; color: var(--ink-2); } .cal-tot b { color: var(--ink); }
+.cal-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal-s { text-align: center; font: 800 10.5px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); padding: 4px 0 6px; }
+.cal-s.venda { color: #E5702A; }
+.cal-d { min-height: 92px; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.cal-d.vazio { border: 0; background: none; cursor: default; }
+.cal-d .cn { font: 600 15px/1 var(--display); font-stretch: 108%; color: var(--ink-3); }
+.cal-d b { font-size: 12.5px; }
+.cal-d small { font-size: 11px; color: var(--ink-3); line-height: 1.25; overflow-wrap: anywhere; }
+.cal-d .dbar { display: block; height: 5px; border-radius: 99px; background: var(--sunken); overflow: hidden; }
+.cal-d .dbar s { display: block; height: 100%; background: #E5702A; border-radius: 99px; }
+.cal-d.venda { background: #FCF3E8; border-color: rgba(229, 112, 42, .35); }
+.cal-d.venda .cn { color: #B4521A; }
+.cal-d .cv { color: #B4521A; }
+.cal-d.foi { opacity: .72; }
+.cal-d.hoje { box-shadow: inset 0 0 0 2px #E5702A; }
+.cal-d.on { background: #213125; border-color: #213125; color: #F7F5F1; opacity: 1; }
+.cal-d.on .cn, .cal-d.on small, .cal-d.on .cv { color: rgba(247, 245, 241, .75); }
+.cal-d.on .dbar { background: rgba(255, 255, 255, .15); } .cal-d.on .dbar s { background: #F2C894; }
+.cal-d:hover { border-color: rgba(229, 112, 42, .6); }
+@media (max-width: 760px) {
+  .cal-g { gap: 4px; } .cal-d { min-height: 64px; padding: 6px 5px; border-radius: 10px; }
+  .cal-d b { font-size: 11px; } .cal-d small, .cal-d .cv { display: none; } .cal-s { letter-spacing: .04em; }
+  .vistas button span { display: none; } .vistas button { padding: 0 12px; }
+}
+.dias-sem { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 4px; }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
 .stat { position: relative; display: flex; flex-direction: column; min-height: 188px; padding: 20px 20px 18px; background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow), inset 0 0 0 1px var(--line); overflow: hidden; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s; }
 .stat:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover), inset 0 0 0 1px color-mix(in srgb, var(--k) 40%, transparent); }
@@ -731,7 +792,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 // =========================================================================================
 const S = {
   d: null, tela: 'inicio', dia: '',
-  ped: { busca: '' }, viz: { busca: '', filtro: 'todos' },
+  ped: { busca: '', vista: (function () { try { return localStorage.getItem('ov-vista') || 'quadro'; } catch (e) { return 'quadro'; } })(), mes: '' }, viz: { busca: '', filtro: 'todos' },
   plano: {}, feitos: {},
 };
 try { const t = localStorage.getItem('ov-tela'); if (t) S.tela = t; S.feitos = JSON.parse(localStorage.getItem('ov-feitos') || '{}'); } catch (e) { /* sem armazenamento */ }
@@ -840,11 +901,15 @@ function ic(nome) {
     pedidos: '<path d="M8 4h8M9 4V3h6v1"/><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 10h6M9 14h6M9 18h3"/>',
     vizinhos: '<path d="M4 21V9l5-4 5 4v12"/><path d="M14 21V12l3-2 3 2v9"/><path d="M7.5 12h3M7.5 16h3M2.5 21h19"/>',
     panela: '<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-6Z"/><path d="M2 12h2M20 12h2M7 10c0-1.7 2.2-3 5-3s5 1.3 5 3"/><path d="M9 4.5c-.6-.6.6-1 0-1.8M12 4.5c-.6-.6.6-1 0-1.8M15 4.5c-.6-.6.6-1 0-1.8"/>',
+    etiqueta: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
     caixa: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h3"/><path d="M16 3.5 18 6"/>',
     ajustes: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/>',
     mais: '<path d="M12 5v14M5 12h14"/>',
     menos: '<path d="M5 12h14"/>',
     seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    'seta-esq': '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    quadro: '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',
+    calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/>',
     busca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     alerta: '<path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.01"/>',
     ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
@@ -903,7 +968,7 @@ function nomeCurto(c) { return c ? c.nome.replace(/^Opção [^·]+ · /, '').toL
 function resumoItens(p) { return (p.itens || []).map(function (i) { return i.qtd + '× ' + i.nome; }).join(', '); }
 
 // Próximo dia de feijoada (hoje conta).
-function proxVenda() { const alvo = aj().diaVenda; for (let n = 0; n < 7; n++) { const x = somaDias(S.d.hoje, n); if (dt(x).getDay() === alvo) return x; } return S.d.hoje; }
+function proxVenda() { return proximasVendas(1)[0] || S.d.hoje; }
 // Dia em foco: o escolhido, ou o primeiro com pedido aberto a partir de hoje, ou o próximo dia de feijoada.
 function diaFoco() {
   if (S.dia) return S.dia;
@@ -1176,6 +1241,7 @@ const TELAS = {
   cozinha: { rotulo: 'Cozinha', icone: 'panela', grupo: 'Fim de semana' },
   vizinhos: { rotulo: 'Vizinhos', icone: 'vizinhos', grupo: 'Gente' },
   caixa: { rotulo: 'Caixa e metas', curto: 'Caixa', icone: 'caixa', grupo: 'Dinheiro', dono: true },
+  precos: { rotulo: 'Preços e custos', curto: 'Preços', icone: 'etiqueta', grupo: 'Dinheiro', dono: true },
   ajustes: { rotulo: 'Ajustes', icone: 'ajustes', grupo: '', dono: true },
 };
 function marcaNome() {
@@ -1230,11 +1296,35 @@ function desenhar() {
   ligarArrastar();
 }
 function atualizarCorpo() { const el = document.getElementById('corpo'); if (el) { el.innerHTML = VISTAS[S.tela].corpo(); ligarArrastar(); } }
+// Dias de venda: os que estão marcados em Ajustes (quarta e sábado, por exemplo).
+function diasVendaLista() { const l = aj().diasVenda; return Array.isArray(l) && l.length ? l : [aj().diaVenda]; }
+function ehDiaVenda(x) { return diasVendaLista().indexOf(dt(x).getDay()) >= 0; }
+function proximasVendas(n) { const out = []; for (let k = 0; k < 60 && out.length < n; k++) { const x = somaDias(S.d.hoje, k); if (ehDiaVenda(x)) out.push(x); } return out; }
+// Faixa de dias: as últimas vendas, os dias com pedido em aberto e as próximas feijoadas, cada um com pedidos, panela e valor.
+function diasFaixa() {
+  const set = {};
+  const passadas = {}; S.d.pedidos.forEach(function (p) { if (p.status !== 'cancelado' && p.data < S.d.hoje) passadas[p.data] = 1; });
+  Object.keys(passadas).sort().slice(-3).forEach(function (x) { set[x] = 1; });
+  abertos().forEach(function (p) { set[p.data] = 1; });
+  proximasVendas(4).forEach(function (x) { set[x] = 1; });
+  set[diaFoco()] = 1;
+  return Object.keys(set).sort();
+}
 function seletorDia() {
-  return '<div class="seg" role="group" aria-label="Dia">' + diasComPedido().map(function (x) {
-    const n = doDia(x).length;
-    return '<button data-a="dia" data-d="' + x + '" aria-pressed="' + (x === diaFoco()) + '">' + esc(rotuloDia(x)) + (n ? '<span class="c">' + n + '</span>' : '') + '</button>';
-  }).join('') + '</div><label class="field" style="width:auto"><input type="date" class="input" data-a-change="dia" value="' + diaFoco() + '" aria-label="Outro dia" style="min-height:40px"></label>';
+  const foco = diaFoco(), cap = Math.max(1, aj().capacidade), MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const cards = diasFaixa().map(function (x) {
+    const ps = doDia(x), n = ps.length, por = soma(ps, porcoes), fat = soma(ps, function (p) { return p.total; }), d = dt(x), rel = diasAte(x);
+    const quando = rel === 0 ? 'Hoje' : rel === 1 ? 'Amanhã' : rel === -1 ? 'Ontem' : rel > 0 ? 'em ' + rel + ' dias' : 'há ' + (-rel) + ' dias';
+    const cls = 'dia-c' + (x === foco ? ' on' : '') + (rel === 0 ? ' hoje' : '') + (rel < 0 ? ' foi' : '') + (ehDiaVenda(x) ? '' : ' extra');
+    return '<button class="' + cls + '" data-a="dia" data-d="' + x + '" aria-pressed="' + (x === foco) + '">' +
+      '<span class="dd">' + DIAS[d.getDay()].slice(0, 3) + '<em>' + quando + '</em></span>' +
+      '<span class="dn"><b>' + String(d.getDate()).padStart(2, '0') + '</b>' + MES[d.getMonth()] + '</span>' +
+      '<span class="dp">' + (n ? n + ' ' + plural(n, 'pedido') : 'sem pedidos') + '</span>' +
+      '<i class="dbar"><s style="width:' + Math.min(100, Math.round(por / cap * 100)) + '%"></s></i>' +
+      '<span class="dq">' + qt(por, 1) + '/' + cap + ' porções' + (fat ? ' · ' + brl(fat).replace(/,\d\d$/, '') : '') + '</span></button>';
+  }).join('');
+  return '<div class="dias" role="group" aria-label="Dias de venda">' + cards +
+    '<label class="dia-c outro"><span class="dd">Outro dia</span><input type="date" class="input" data-a-change="dia" value="' + foco + '" aria-label="Escolher outro dia"></label></div>';
 }
 
 // =========================================================================================
@@ -1325,10 +1415,11 @@ VISTAS.pedidos = function () {
     manchete: '<em>' + ps.length + ' ' + plural(ps.length, 'pedido') + '</em> e ' + qt(soma(ps, porcoes), 1) + ' ' + plural(soma(ps, porcoes), 'porção', 'porções') + ' para ' + esc(rotuloDia(foco).toLowerCase()) + '.',
     stats: [{ v: brl(fat), l: 'em pedidos' }, { v: brl(pagos), l: 'já pago', bom: pagos > 0 }, { v: brl(fat - pagos), l: 'a receber', ruim: fat - pagos > 0 }],
   }) +
-  '<div class="toolbar">' + seletorDia() + '<span class="grow"></span><label class="search">' + ic('busca') + '<input class="input" data-busca="ped" placeholder="Buscar nome, apto ou item" value="' + esc(S.ped.busca) + '"></label></div>' +
+  '<div class="toolbar">' + (S.ped.vista === 'calendario' ? '' : seletorDia()) + trocaVista() + '<span class="grow"></span>' + (S.ped.vista === 'calendario' ? '' : '<label class="search">' + ic('busca') + '<input class="input" data-busca="ped" placeholder="Buscar nome, apto ou item" value="' + esc(S.ped.busca) + '"></label>') + '</div>' +
   '<div id="corpo">' + VISTAS.pedidos.corpo() + '</div>';
 };
 VISTAS.pedidos.corpo = function () {
+  if (S.ped.vista === 'calendario') return calendarioVendas();
   const foco = diaFoco(), b = semAcento(S.ped.busca);
   const lista = S.d.pedidos.filter(function (p) {
     if (p.status === 'cancelado') return false;
@@ -1337,12 +1428,53 @@ VISTAS.pedidos.corpo = function () {
   }).sort(ordemPed);
   if (!lista.length && !b) return '<div class="panel empty grande"><b>Nenhum pedido para ' + esc(rotuloDia(foco).toLowerCase()) + '</b>Mande a mensagem da semana e anote aqui cada vizinho que responder.' +
     (podeEditar() ? '<br><button class="btn cta" data-a="ped-novo">' + ic('mais') + 'Novo pedido</button>' : '') + '</div>';
+  if (S.ped.vista === 'lista') return listaPedidos(lista);
   return '<div class="kanban">' + ST.map(function (s) {
     const cs = lista.filter(function (p) { return p.status === s.id; });
     return '<section class="col" data-col="' + s.id + '" style="--c:' + s.cor + '"><div class="col-h"><span class="dot"></span><b>' + s.nome + '</b><span class="n">' + cs.length + '</span><span class="soma">' + (cs.length ? brl(soma(cs, function (p) { return p.total; })) : '') + '</span></div>' +
       '<div class="cards">' + (cs.length ? cs.map(cartaoPedido).join('') : '<div class="empty" style="padding:18px 6px">—</div>') + '</div></section>';
   }).join('') + '</div>';
 };
+// ---------- Pedidos: os 3 modos de ver (quadro, lista e calendário) ----------
+function trocaVista() {
+  return '<div class="seg vistas" role="group" aria-label="Modo de ver">' + [['quadro', 'Quadro', 'quadro'], ['lista', 'Lista', 'lista'], ['calendario', 'Calendário', 'calendario']].map(function (v) {
+    return '<button data-a="vista-ped" data-v="' + v[0] + '" aria-pressed="' + (S.ped.vista === v[0]) + '">' + ic(v[2]) + '<span>' + v[1] + '</span></button>';
+  }).join('') + '</div>';
+}
+function listaPedidos(lista) {
+  return '<div class="panel rolar"><table class="tab resp lista-ped"><thead><tr><th>Nº</th><th>Vizinho</th><th>Itens</th><th>Entrega</th><th>Etapa</th><th class="r">Total</th></tr></thead><tbody>' +
+    lista.map(function (p) {
+      const st = ST.find(function (s) { return s.id === p.status; }) || { nome: p.status, cor: '#999' }, at = atrasado(p);
+      return '<tr class="click' + (at ? ' atrasado' : '') + '" data-a="ped-abrir" data-id="' + p.id + '"><td class="num" data-l="Nº:">' + p.numero + '</td>' +
+        '<td data-l="Vizinho:"><b>' + esc(p.nome) + '</b>' + (endereco(p) ? '<br><small class="dica">' + esc(endereco(p)) + '</small>' : '') + '</td>' +
+        '<td data-l="Itens:">' + esc(resumoItens(p)) + ((p.prefs || []).length ? '<div class="chips" style="margin-top:4px">' + prefsHtml(p.prefs) + '</div>' : '') + '</td>' +
+        '<td data-l="Entrega:">' + esc((p.entrega === 'retirada' ? 'Retira' : p.entrega === 'envio' ? 'Envio' : 'No ap') + (p.hora ? ' · ' + p.hora : '')) + (at ? ' <span class="chip bad">atrasado</span>' : '') + '</td>' +
+        '<td data-l="Etapa:"><span class="etapa" style="--c:' + st.cor + '"><i></i>' + esc(st.nome) + '</span></td>' +
+        '<td class="r" data-l="Total:"><b class="num">' + brl(p.total) + '</b><br><span class="chip ' + (p.pago ? 'ok' : 'warn') + '">' + (p.pago ? 'Pago' : 'A receber') + '</span></td></tr>';
+    }).join('') + '</tbody><tfoot><tr><td></td><td>' + lista.length + ' ' + plural(lista.length, 'pedido') + '</td><td>' + qt(soma(lista, porcoes), 1) + ' porções</td><td></td><td></td><td class="r num">' + brl(soma(lista, function (p) { return p.total; })) + '</td></tr></tfoot></table></div>';
+}
+function calendarioVendas() {
+  const mes = S.ped.mes || S.d.hoje.slice(0, 7), y = Number(mes.slice(0, 4)), m = Number(mes.slice(5, 7)) - 1;
+  const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const ini = new Date(y, m, 1), dias = new Date(y, m + 1, 0).getDate(), pula = ini.getDay(), cap = Math.max(1, aj().capacidade), foco = diaFoco();
+  const iso = function (d) { return y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); };
+  let fatMes = 0, pedMes = 0, vendas = 0, cel = '';
+  for (let k = 0; k < pula; k++) cel += '<div class="cal-d vazio"></div>';
+  for (let d = 1; d <= dias; d++) {
+    const x = iso(d), ps = doDia(x), n = ps.length, por = soma(ps, porcoes), fat = soma(ps, function (p) { return p.total; }), venda = ehDiaVenda(x);
+    fatMes += fat; pedMes += n; if (n) vendas++;
+    const cls = 'cal-d' + (venda ? ' venda' : '') + (n ? ' tem' : '') + (x === S.d.hoje ? ' hoje' : '') + (x === foco ? ' on' : '') + (x < S.d.hoje ? ' foi' : '');
+    cel += '<button class="' + cls + '" data-a="cal-dia" data-d="' + x + '"><span class="cn">' + d + '</span>' +
+      (n ? '<b>' + n + ' ' + plural(n, 'pedido') + '</b><i class="dbar"><s style="width:' + Math.min(100, Math.round(por / cap * 100)) + '%"></s></i><small>' + qt(por, 1) + ' porç. · ' + brl(fat).replace(/,\d\d$/, '') + '</small>'
+        : venda ? '<small class="cv">' + (x >= S.d.hoje ? 'dia de feijoada' : 'sem pedidos') + '</small>' : '') + '</button>';
+  }
+  const mesAnt = new Date(y, m - 1, 1), mesProx = new Date(y, m + 1, 1), chave = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+  return '<div class="panel cal"><div class="cal-h"><button class="btn ghost icon" data-a="cal-mes" data-m="' + chave(mesAnt) + '" aria-label="Mês anterior">' + ic('seta-esq') + '</button>' +
+    '<h3 class="h3">' + MESES[m] + ' de ' + y + '</h3><button class="btn ghost icon" data-a="cal-mes" data-m="' + chave(mesProx) + '" aria-label="Próximo mês">' + ic('seta') + '</button>' +
+    '<span class="grow"></span><span class="cal-tot"><b>' + pedMes + '</b> ' + plural(pedMes, 'pedido') + ' em <b>' + vendas + '</b> ' + plural(vendas, 'dia', 'dias') + ' · <b>' + brl(fatMes) + '</b></span></div>' +
+    '<div class="cal-g">' + ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'].map(function (s, i) { return '<div class="cal-s' + (diasVendaLista().indexOf(i) >= 0 ? ' venda' : '') + '">' + s + '</div>'; }).join('') + cel + '</div>' +
+    '<p class="dica" style="margin:12px 0 0">Os dias de feijoada (marcados em Ajustes) ficam em destaque. Toque num dia para ver os pedidos dele em lista.</p></div>';
+}
 function cartaoPedido(p) {
   const at = atrasado(p), i = ST.findIndex(function (s) { return s.id === p.status; }), st = ST[i];
   const zap = p.status === 'encomendado' ? ['Confirmar', msgConfirma(p)] : p.status === 'saiu' || p.status === 'fogo' ? ['Avisar', msgSaiu(p)] : !p.pago ? ['Cobrar', msgCobra(p)] : null;
@@ -1411,7 +1543,7 @@ VISTAS.cozinha = function () {
     jeitoDoDia(pl.ps) +
     '<div class="panel" style="margin-top:18px"><div class="panel-h"><h3 class="h3">Ordem das entregas</h3><small>por horário</small></div>' +
     (pl.ps.length ? pl.ps.slice().sort(ordemPed).map(linhaPedido).join('') : '<div class="empty">—</div>') + '</div></div></div>';
-  if (dono()) h += fichaTecnica() + margens();
+  if (dono()) h += '<div class="panel" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><div style="flex:1 1 260px"><b>Custos e preços</b><br><small class="dica">A ficha técnica, as compras e a margem de cada item agora ficam em Preços.</small></div><button class="btn" data-a="ir" data-tela="precos">' + ic('etiqueta') + 'Abrir Preços</button></div>';
   return h;
 };
 // Para a montagem: quantas marmitas de cada jeito e de quem.
@@ -1456,6 +1588,74 @@ function margens() {
         '<td class="r num" data-l="Preço:">' + brl(c.preco) + '</td><td class="r num" data-l="Custo:">' + brl(cu) + '</td><td class="r num" data-l="Sobra:"><b>' + brl(lu) + '</b></td>' +
         '<td class="r" data-l="Margem:"><span class="chip ' + cls + '">' + Math.round(mg * 100) + '%</span></td></tr>';
     }).join('') + '</tbody></table></div>';
+}
+
+// ---------- Preços (só o dono): compras, custo da porção e margem de cada item ----------
+function margemDe(c) { return c.preco ? (c.preco - custoItem(c)) / c.preco : 0; }
+function alvoMargem() { return Math.max(.1, Math.min(.9, (Number(aj().margemAlvo) || 60) / 100)); }
+function precoSugerido(c) { const v = custoItem(c) / (1 - alvoMargem()); return Math.max(.9, Math.ceil(v - .9) + .9); }
+function corMargem(m) { const a = alvoMargem(); return m >= a ? 'ok' : m >= a - .15 ? 'warn' : 'bad'; }
+VISTAS.precos = function () {
+  const ativos = S.d.cardapio.filter(function (c) { return c.ativo && c.preco; });
+  const media = ativos.length ? soma(ativos, margemDe) / ativos.length : 0, alvo = alvoMargem();
+  const abaixo = ativos.filter(function (c) { return margemDe(c) < alvo - .005; });
+  return banner({
+    chip: 'Preços e custos', compacto: true,
+    manchete: '1 porção completa custa <em>' + brl(custoPorcao() + custoEmbalagem()) + '</em>.',
+    texto: 'Lance cada compra que fizer: o custo da porção e a margem de cada item do cardápio se recalculam sozinhos.',
+    stats: [{ v: brl(custoPorcao()), l: 'comida de 1 porção' }, { v: brl(custoEmbalagem()), l: 'embalagem por marmita' },
+      { v: Math.round(media * 100) + '%', l: 'margem média (meta ' + Math.round(alvo * 100) + '%)', bom: media >= alvo, ruim: media < alvo - .15 }],
+    acoes: '<button class="btn cta" data-a="compra-nova">' + ic('mais') + 'Registrar compra</button>',
+  }) +
+  '<div class="sec"><h2>Cardápio: preço, custo e margem</h2><small>' + (abaixo.length ? abaixo.length + ' ' + plural(abaixo.length, 'item abaixo', 'itens abaixo') + ' da meta de ' + Math.round(alvo * 100) + '%' : 'todos os itens na meta de ' + Math.round(alvo * 100) + '%') + '</small><span class="grow"></span><button class="btn sm" data-a="item-novo">' + ic('mais') + 'Item</button></div>' +
+  '<div class="panel rolar"><table class="tab resp"><thead><tr><th>Item</th><th class="r">Custo</th><th class="r">Preço</th><th class="r">Sobra</th><th class="r">Margem</th><th class="r">Preço para a meta</th></tr></thead><tbody>' +
+  S.d.cardapio.map(function (c) {
+    const cu = custoItem(c), mg = margemDe(c), sug = precoSugerido(c);
+    const det = c.porcoes > 0 ? qt(c.porcoes) + ' ' + plural(c.porcoes, 'porção', 'porções') + ' × ' + brl(custoPorcao()) + ' + embalagem ' + brl(custoEmbalagem()) + (c.custo ? ' + ' + brl(c.custo) : '') : 'custo do pote: ' + brl(c.custo || 0);
+    const usar = c.preco >= sug - .05 ? '<span class="dica">' + (c.preco > sug + .05 ? 'acima da meta' : 'na meta') + '</span>' : '<button class="btn sm" data-a="preco-usar" data-id="' + c.id + '" data-v="' + sug.toFixed(2) + '">Usar ' + brl(sug) + '</button>';
+    return '<tr class="click" data-a="item-abrir" data-id="' + c.id + '"' + (c.ativo ? '' : ' style="opacity:.5"') + '><td><b>' + esc(c.nome) + '</b>' + (c.ativo ? '' : ' <span class="chip">fora do cardápio</span>') + '<br><small class="dica">' + esc(det) + '</small></td>' +
+      '<td class="r num" data-l="Custo:">' + brl(cu) + '</td><td class="r num" data-l="Preço:"><b>' + brl(c.preco) + '</b></td><td class="r num" data-l="Sobra:">' + brl(c.preco - cu) + '</td>' +
+      '<td class="r" data-l="Margem:"><span class="chip ' + (c.preco ? corMargem(mg) : '') + '">' + Math.round(mg * 100) + '%</span></td><td class="r" data-l="Para a meta:">' + usar + '</td></tr>';
+  }).join('') + '</tbody></table></div>' +
+  '<form class="panel alvo" id="fal" onsubmit="return false"><label class="field"><span>Margem que eu quero em cada item</span><span class="alvo-in"><input name="margemAlvo" inputmode="numeric" value="' + Math.round(alvo * 100) + '"><b>%</b></span>' +
+    '<small>Margem = o que sobra do preço depois de pagar ingredientes e embalagem. Gás, entrega e anúncios ficam no Caixa.</small></label><button class="btn" data-a="alvo-salvar">Salvar meta</button></form>' +
+  precosCompras();
+};
+function precosCompras() {
+  const rende = aj().rende;
+  return '<div class="sec"><h2>Compras e ingredientes</h2><small>preço de cada ingrediente pela última compra · a receita rende ' + rende + ' porções</small><span class="grow"></span><button class="btn sm" data-a="ins-novo">' + ic('mais') + 'Ingrediente</button></div>' +
+    S.d.listas.grupos.map(function (g) {
+      const it = S.d.insumos.filter(function (i) { return i.grupo === g; });
+      if (!it.length) return '';
+      return '<div class="panel rolar"><div class="panel-h"><h3 class="h3">' + esc(g) + '</h3></div><table class="tab resp"><thead><tr><th>Ingrediente</th><th class="r">Preço</th><th class="r">Na receita</th><th class="r">Última compra</th><th class="r"></th></tr></thead><tbody>' +
+        it.map(function (i) {
+          const u = i.ultimaCompra, varia = u && u.antes ? (i.preco - u.antes) / u.antes : 0;
+          const ult = u ? dataBr(u.data) + ' · ' + brl(u.valor) + ' por ' + qt(u.qtd, 3) + ' ' + esc(i.unidade) + (Math.abs(varia) >= .005 ? ' <span class="chip ' + (varia > 0 ? 'bad' : 'ok') + '">' + (varia > 0 ? '↑' : '↓') + ' ' + Math.round(Math.abs(varia) * 100) + '%</span>' : '') : '<span class="dica">ainda sem compra</span>';
+          return '<tr class="click" data-a="ins-abrir" data-id="' + i.id + '"><td><b>' + esc(i.nome) + '</b><br><small class="dica">' + (i.tipo === 'porcao' ? 'em cada marmita' : 'na panela') + '</small></td>' +
+            '<td class="r num" data-l="Preço:"><b>' + brl(i.preco) + '</b>/' + esc(i.unidade) + '</td>' +
+            '<td class="r num" data-l="Na receita:">' + qt(i.qtd, 3) + ' ' + esc(i.unidade) + ' = ' + brl(i.preco * i.qtd) + '</td>' +
+            '<td class="r" data-l="Última compra:">' + ult + '</td>' +
+            '<td class="r"><button class="btn sm" data-a="compra-nova" data-id="' + i.id + '">' + ic('mais') + 'Comprei</button></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }).join('') +
+    '<div class="panel"><div class="nums"><div><b class="num">' + brl(custoPanela()) + '</b><small>panela inteira (' + rende + ' porções)</small></div><div><b class="num">' + brl(custoPorcao()) + '</b><small>comida de 1 porção</small></div><div><b class="num">' + brl(custoPorcao() + custoEmbalagem()) + '</b><small>porção completa com embalagem</small></div></div></div>';
+}
+function calcItem() {
+  const box = document.getElementById('calc'); if (!box) return;
+  const f = form(), c = { porcoes: lerNum(f.porcoes), custo: lerNum(f.custo), preco: lerNum(f.preco) }, cu = custoItem(c), mg = margemDe(c);
+  box.innerHTML = '<span>Custo <b class="num">' + brl(cu) + '</b></span><span>Sobra <b class="num">' + brl(c.preco - cu) + '</b></span><span>Margem <b class="chip ' + (c.preco ? corMargem(mg) : '') + '">' + Math.round(mg * 100) + '%</b></span><span>Para a meta de ' + Math.round(alvoMargem() * 100) + '%: <b class="num">' + brl(precoSugerido(c)) + '</b></span>';
+}
+function calcCompra() {
+  const box = document.getElementById('calc'), f = document.getElementById('fm'); if (!box || !f) return;
+  const v = form(), i = S.d.insumos.find(function (x) { return x.id === v.id; });
+  const un = document.getElementById('compra-un'); if (un) un.textContent = i ? i.unidade : '';
+  if (!i) { box.innerHTML = '<span class="dica">Escolha o ingrediente.</span>'; return; }
+  const valor = lerNum(v.valor), q = lerNum(v.quantidade);
+  if (!(valor > 0 && q > 0)) { box.innerHTML = '<span>Hoje: <b class="num">' + brl(i.preco) + '</b>/' + esc(i.unidade) + '</span><span class="dica">Coloque quanto pagou e quanto veio.</span>'; return; }
+  const novo = valor / q, varia = i.preco ? (novo - i.preco) / i.preco : 0;
+  const antes = custoPorcao() + custoEmbalagem(), dif = (novo - i.preco) * i.qtd / (i.tipo === 'porcao' ? 1 : Math.max(1, aj().rende)), depois = antes + dif;
+  box.innerHTML = '<span>Sai <b class="num">' + brl(novo) + '</b>/' + esc(i.unidade) + (i.preco ? ' <b class="chip ' + (varia > 0.005 ? 'bad' : varia < -0.005 ? 'ok' : '') + '">' + (varia >= 0 ? '+' : '−') + Math.round(Math.abs(varia) * 100) + '%</b>' : '') + '</span>' +
+    '<span>Porção completa: <b class="num">' + brl(antes) + '</b> → <b class="num">' + brl(depois) + '</b></span>';
 }
 
 // ---------- Vizinhos ----------
@@ -1528,7 +1728,7 @@ VISTAS.caixa = function () {
     manchete: n.fat >= meta && meta ? '<em>Meta batida!</em> ' + brl(n.fat) + ' nesta semana.' : '<em>' + brl(n.fat) + '</em> de ' + brl(meta) + ' na meta da semana.',
     texto: n.fat >= meta ? 'Passou da meta em <b>' + brl(n.fat - meta) + '</b>. Hora de pensar em aumentar a meta ou a panela.' : precoPorcao ? 'Faltam <b>' + brl(falta) + '</b>: são umas <b>' + porcFalta + ' vendas a mais</b> da ' + esc(nomeCurto(indiv)) + ' (' + brl(precoPorcao) + ').' : '',
     stats: [{ v: brl(n.recebido), l: 'já recebido', bom: n.recebido > 0 }, { v: brl(n.gastos), l: 'gastos lançados' }, { v: brl(n.fat - n.gastos), l: 'sobra (vendas − gastos)', ruim: n.fat - n.gastos < 0 }, { v: brl(n.n ? n.fat / n.n : 0), l: 'por pedido' }],
-    acoes: '<button class="btn cta" data-a="gasto-novo">' + ic('mais') + 'Lançar gasto</button><button class="btn" data-a="ir" data-tela="ajustes">' + ic('alvo') + 'Mudar a meta</button>',
+    acoes: '<button class="btn cta" data-a="gasto-novo">' + ic('mais') + 'Lançar gasto</button><button class="btn" data-a="ir" data-tela="precos">' + ic('etiqueta') + 'Preços e custos</button><button class="btn" data-a="ir" data-tela="ajustes">' + ic('alvo') + 'Mudar a meta</button>',
     painel: { tipo: 'colunas', titulo: 'Vendas das últimas 8 semanas', itens: ws.map(function (w, i) { const f = numerosSemana(w).fat; return { v: f, rot: f >= 1000 ? (f / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : String(Math.round(f)), l: dataBr(w), on: i === ws.length - 1, meta: i < ws.length - 1 && f >= meta && meta > 0 }; }),
       rodape: 'Meta: <b>' + brl(meta) + '</b> por semana. Verde = semana que bateu a meta.' },
   });
@@ -1563,7 +1763,7 @@ VISTAS.ajustes = function () {
     '<label class="field"><span>Chave Pix</span><input name="pix" value="' + esc(a.pix) + '" placeholder="+5511999999999, e-mail ou CPF"><small>Celular com +55 na frente. Com a chave, o cardápio mostra o QR Code do Pix com o valor do pedido.</small></label>' +
     '<label class="field"><span>Nome do titular do Pix</span><input name="pixNome" value="' + esc(a.pixNome || '') + '" placeholder="Como aparece no banco"></label>' +
     '<label class="field"><span>Cidade do titular</span><input name="pixCidade" value="' + esc(a.pixCidade || '') + '"></label>' +
-    '<label class="field"><span>Dia da feijoada</span><select name="diaVenda">' + DIAS.map(function (d, i) { return '<option value="' + i + '"' + (i === a.diaVenda ? ' selected' : '') + '>' + d + '</option>'; }).join('') + '</select></label>' +
+    '<div class="field full"><span>Dias de feijoada</span><div class="dias-sem">' + DIAS.map(function (d, i) { return '<label class="check"><input type="checkbox" name="dv' + i + '"' + (diasVendaLista().indexOf(i) >= 0 ? ' checked' : '') + '>' + d + '</label>'; }).join('') + '</div><small>O cardápio online sempre abre para o próximo dia marcado.</small></div>' +
     '<label class="field"><span>Encomendas até</span><input name="prazo" value="' + esc(a.prazo) + '" placeholder="sexta, 20h"></label>' +
     '<label class="field"><span>Horário de entrega</span><input name="horario" value="' + esc(a.horario) + '" placeholder="a partir das 12h"></label>' +
     '<label class="field"><span>Capacidade da panela (porções por dia)</span><input name="capacidade" inputmode="numeric" value="' + a.capacidade + '"></label>' +
@@ -1838,13 +2038,14 @@ function abrirItem(c) {
     titulo: novo ? 'Novo item do cardápio' : esc(c.nome),
     corpo: '<div class="g2"><label class="field full"><span>Nome</span><input name="nome" value="' + esc(c.nome) + '"></label>' +
       '<label class="field"><span>Categoria</span><select name="categoria">' + S.d.listas.categorias.map(function (x) { return '<option' + (x === c.categoria ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
-      '<label class="field"><span>Preço (R$)</span><input name="preco" inputmode="decimal" value="' + esc(dinheiroInput(c.preco)) + '"></label>' +
-      '<label class="field"><span>Porções da panela que usa</span><input name="porcoes" inputmode="decimal" value="' + qt(c.porcoes) + '"><small>P = 1, M = 1,3, G = 2, Família = 4. Adicionais e bebidas: 0.</small></label>' +
-      '<label class="field"><span>Custo fora da panela (R$)</span><input name="custo" inputmode="decimal" value="' + esc(dinheiroInput(c.custo)) + '"><small>Só para extras e bebidas (ex.: a lata custou R$ 3).</small></label>' +
+      '<label class="field"><span>Preço (R$)</span><input name="preco" inputmode="decimal" data-calc value="' + esc(dinheiroInput(c.preco)) + '"></label>' +
+      '<label class="field"><span>Porções da panela que usa</span><input name="porcoes" inputmode="decimal" data-calc value="' + qt(c.porcoes) + '"><small>P = 1, M = 1,3, G = 2, Família = 4. Adicionais e bebidas: 0.</small></label>' +
+      '<label class="field"><span>Custo fora da panela (R$)</span><input name="custo" inputmode="decimal" data-calc value="' + esc(dinheiroInput(c.custo)) + '"><small>Só para extras e bebidas (ex.: a lata custou R$ 3).</small></label>' +
       '<label class="field full"><span>Descrição</span><input name="descricao" value="' + esc(c.descricao) + '"></label>' +
-      '<label class="check full"><input type="checkbox" name="ativo"' + (c.ativo ? ' checked' : '') + '>Está no cardápio</label></div>',
+      '<label class="check full"><input type="checkbox" name="ativo"' + (c.ativo ? ' checked' : '') + '>Está no cardápio</label></div><div class="calc" id="calc"></div>',
     rodape: '<span class="grow"></span><button class="btn ghost" data-a="fechar">Cancelar</button><button class="btn primary" data-a="item-salvar" data-id="' + (c.id || '') + '">Salvar</button>',
   });
+  calcItem();
 }
 function abrirInsumo(i) {
   const novo = !i;
@@ -1860,6 +2061,24 @@ function abrirInsumo(i) {
     rodape: (novo ? '' : '<button class="btn ghost danger" data-a="ins-remover" data-id="' + i.id + '">' + ic('lixo') + 'Tirar da ficha</button>') +
       '<span class="grow"></span><button class="btn ghost" data-a="fechar">Cancelar</button><button class="btn primary" data-a="ins-salvar" data-id="' + (i.id || '') + '">Salvar</button>',
   });
+}
+function abrirCompra(id) {
+  const i = id ? S.d.insumos.find(function (x) { return x.id === id; }) : null;
+  const ops = S.d.listas.grupos.map(function (g) {
+    const it = S.d.insumos.filter(function (x) { return x.grupo === g; });
+    return it.length ? '<optgroup label="' + esc(g) + '">' + it.map(function (x) { return '<option value="' + x.id + '"' + (i && x.id === i.id ? ' selected' : '') + '>' + esc(x.nome) + '</option>'; }).join('') + '</optgroup>' : '';
+  }).join('');
+  abrirModal({
+    titulo: i ? 'Comprei ' + esc(i.nome.toLowerCase()) : 'Registrar compra', sub: 'O preço da ficha técnica passa a ser o desta compra.',
+    corpo: '<div class="g2"><label class="field full"><span>Ingrediente</span><select name="id" data-calc>' + (i ? '' : '<option value="">Escolha…</option>') + ops + '</select></label>' +
+      '<label class="field"><span>Quanto paguei (R$)</span><input name="valor" inputmode="decimal" data-calc placeholder="0,00"></label>' +
+      '<label class="field"><span>Quanto veio (<span id="compra-un">' + esc(i ? i.unidade : '') + '</span>)</span><input name="quantidade" inputmode="decimal" data-calc placeholder="ex.: 2,5"></label>' +
+      '<label class="field"><span>Dia da compra</span><input type="date" name="data" value="' + esc(S.d.hoje) + '"></label>' +
+      '<label class="check"><input type="checkbox" name="gasto" checked>Lançar também no Caixa como gasto</label></div><div class="calc" id="calc"></div>',
+    rodape: (i ? '<button class="btn ghost" data-a="ins-abrir" data-id="' + i.id + '">' + ic('lapis') + 'Mudar a receita</button>' : '') +
+      '<span class="grow"></span><button class="btn ghost" data-a="fechar">Cancelar</button><button class="btn primary" data-a="compra-salvar">Salvar compra</button>',
+  });
+  calcCompra();
 }
 function abrirGasto(g) {
   const novo = !g;
@@ -1908,6 +2127,9 @@ const ACOES = {
   'conf-sim': function () { fecharModal(); if (confirmar.r) confirmar.r(true); confirmar.r = null; },
   'conf-nao': function () { fecharModal(); if (confirmar.r) confirmar.r(false); confirmar.r = null; },
   dia: function (d) { S.dia = d.d; desenhar(); },
+  'vista-ped': function (d) { S.ped.vista = d.v; try { localStorage.setItem('ov-vista', d.v); } catch (e) { /* ok */ } desenhar(); },
+  'cal-mes': function (d) { S.ped.mes = d.m; desenhar(); },
+  'cal-dia': function (d) { S.dia = d.d; S.ped.vista = 'lista'; try { localStorage.setItem('ov-vista', 'lista'); } catch (e) { /* ok */ } desenhar(); window.scrollTo(0, 0); },
   seg: function (d, el) {
     const g = el.parentNode;
     g.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b === el); });
@@ -2001,9 +2223,15 @@ const ACOES = {
   'membro-novo': function () { abrirMembro(null); },
   'membro-abrir': function (d) { abrirMembro(S.d.equipe.find(function (m) { return m.email === d.email; })); },
   'membro-salvar': async function (d, el) { const f = form(); if (await gravar('salvarMembro', [{ email: f.email, nome: f.nome, papel: f.papel, ativo: f.ativo }], 'Equipe atualizada.', el)) fecharModal(); },
-  'ajustes-salvar': function (d, el) { const f = form('fa'); gravar('salvarAjustes', [Object.assign({}, f, { prefs: String(f.prefs || '').split('\n'), nomeDono: f.nomeDono, infiniteTag: f.infiniteTag, urlCardapio: f.urlCardapio, meta: lerNum(f.meta), capacidade: lerNum(f.capacidade), rende: lerNum(f.rende), diaVenda: Number(f.diaVenda) })], 'Ajustes salvos.', el); },
+  'compra-nova': function (d) { abrirCompra(d.id || ''); },
+  'compra-salvar': async function (d, el) { const f = form(); if (await gravar('registrarCompra', [{ id: f.id, valor: lerNum(f.valor), quantidade: lerNum(f.quantidade), data: f.data, gasto: f.gasto }], 'Compra registrada. Custos atualizados.', el)) fecharModal(); },
+  'preco-usar': function (d, el) { const c = itemCard(d.id); if (c) gravar('salvarItem', [Object.assign({}, c, { preco: Number(d.v) })], 'Preço de ' + c.nome + ' agora é ' + brl(Number(d.v)) + '.', el); },
+  'alvo-salvar': function (d, el) { const f = form('fal'); gravar('salvarAjustes', [{ margemAlvo: lerNum(f.margemAlvo) }], 'Meta de margem salva.', el); },
+  'ajustes-salvar': function (d, el) { const f = form('fa'); gravar('salvarAjustes', [Object.assign({}, f, { prefs: String(f.prefs || '').split('\n'), nomeDono: f.nomeDono, infiniteTag: f.infiniteTag, urlCardapio: f.urlCardapio, meta: lerNum(f.meta), capacidade: lerNum(f.capacidade), rende: lerNum(f.rende), diasVenda: [0, 1, 2, 3, 4, 5, 6].filter(function (i) { return f['dv' + i]; }) })], 'Ajustes salvos.', el); },
 };
 
+// Contas ao vivo nos formulários de item e de compra.
+['input', 'change'].forEach(function (t) { document.addEventListener(t, function (ev) { if (!ev.target.closest || !ev.target.closest('#fm [data-calc]')) return; if (document.querySelector('#fm [name=quantidade]')) calcCompra(); else calcItem(); }); });
 document.addEventListener('click', function (ev) {
   const el = ev.target.closest('[data-a]');
   if (!el) return;
