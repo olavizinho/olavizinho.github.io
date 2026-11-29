@@ -63,7 +63,38 @@
 
   /* até o cardápio chegar do sistema, a entrada fica apagada (senão aparece a feijoada numa quinta e depois troca) */
   #kicker,#titulo,#lead,.hero .selos,#foto-prato,#vem,#prato-txt{transition:opacity .35s}
-  body:not(.pronto) :is(#kicker,#titulo,#lead,.hero .selos,#foto-prato,#vem,#prato-txt){opacity:0}
+  body:not(.pronto) :is(.hero .selos,#foto-prato,#vem,#prato-txt){opacity:0}
+
+  /* cada dia com a sua cara: fundo da entrada, desenhos e cor (lasanha: tomate e manjericão; peixe: limão e mar) */
+  body[data-prato="Lasanha"] .topo{background:radial-gradient(70% 90% at 100% 0%, rgba(201,54,42,.42), transparent 60%), radial-gradient(60% 80% at 0% 100%, rgba(62,122,55,.38), transparent 60%), #1E100D}
+  body[data-prato="Lasanha"] .topo::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='%23F6EEDF' stroke-opacity='.10' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 58c4-16 17-25 33-25-2 16-15 26-33 25z'/%3E%3Cpath d='M28 54c9-7 17-13 25-17'/%3E%3Ccircle cx='160' cy='48' r='17'/%3E%3Ccircle cx='160' cy='48' r='4'/%3E%3Cpath d='M150 38l4 5M170 38l-4 5M150 58l4-5M170 58l-4-5'/%3E%3Cpath d='M70 130v40M64 130v14a6 6 0 0 0 12 0v-14M70 130v-4'/%3E%3Cpath d='M140 140h44v30h-44zM140 150h44M140 160h44M140 140l8-8h44l-8 8M184 170l8-8v-30'/%3E%3Cpath d='M30 190c3-11 12-18 23-18-1 11-10 18-23 18z'/%3E%3Ccircle cx='110' cy='100' r='1.6'/%3E%3Ccircle cx='200' cy='110' r='1.6'/%3E%3Ccircle cx='110' cy='200' r='1.6'/%3E%3C/svg%3E") 0 0/220px 220px}
+  body[data-prato="Peixe"] .topo{background:radial-gradient(70% 90% at 100% 0%, rgba(201,214,92,.30), transparent 60%), radial-gradient(60% 80% at 0% 100%, rgba(46,110,112,.42), transparent 60%), #111A1A}
+  body[data-prato="Peixe"] .topo::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='%23F6EEDF' stroke-opacity='.10' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 52c10-12 30-14 44 0-14 14-34 12-44 0zM66 52l12-9v18z'/%3E%3Ccircle cx='32' cy='50' r='1.6'/%3E%3Ccircle cx='160' cy='50' r='17'/%3E%3Ccircle cx='160' cy='50' r='13'/%3E%3Cpath d='M160 37v26M147 50h26M151 41l18 18M169 41l-18 18'/%3E%3Cpath d='M40 140c8-6 16-6 24 0s16 6 24 0M40 152c8-6 16-6 24 0s16 6 24 0'/%3E%3Cpath d='M150 180c10-12 30-14 44 0-14 14-34 12-44 0zM194 180l12-9v18z'/%3E%3Cpath d='M120 92v-20M120 80l-8-6M120 86l8-6'/%3E%3Ccircle cx='200' cy='110' r='1.6'/%3E%3Ccircle cx='20' cy='110' r='1.6'/%3E%3C/svg%3E") 0 0/220px 220px}
+  body[data-prato="Peixe"] .kicker{color:#D9E36A}
+  /* dia com um prato só: cartão grande, foto larga e botão maior */
+  .itens.unico .item{grid-template-columns:minmax(0,1fr);padding:12px 12px 16px;gap:12px}
+  .itens.unico .item .arte{width:100%;height:auto;aspect-ratio:16/10;border-radius:16px}
+  .itens.unico .item .arte svg{width:52%;height:auto}
+  .itens.unico .item > div:last-child{padding:0 6px}
+  .itens.unico .item h3{font-size:27px}
+  .itens.unico .item p{font-size:15.5px}
+  .itens.unico .preco{font-size:32px}
+  .itens.unico .passo button{width:48px;height:48px}
+  .itens.unico .passo output{min-width:36px;font-size:19px}
+  @media (min-width:640px){ .itens.unico .item{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:20px} .itens.unico .item .arte{aspect-ratio:4/3} .itens.unico .item > div:last-child{padding:0 8px 0 0} }
+  /* mini foto do prato em cada dia */
+  body .dias-pick button{display:flex;align-items:center;gap:10px;padding:7px 14px 7px 7px;text-align:left}
+  .dias-pick button img{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px rgba(246,238,223,.25)}
+  #dias-menu button img{box-shadow:0 0 0 2px var(--linha)}
+  .dias-pick .dp-tx{display:grid;gap:1px}
+  /* o que vem no prato com recorte da foto */
+  .vem-ic.foto{overflow:hidden;background:none}
+  .vem-ic.foto img{width:100%;height:100%;object-fit:cover}
+  /* carregando: brilho no lugar do título e do texto (em vez da entrada vazia) */
+  @keyframes brilho{to{background-position:-200% 0}}
+  body:not(.pronto) :is(#kicker,#titulo,#lead){opacity:1;color:transparent;border-radius:10px;background:linear-gradient(90deg,rgba(246,238,223,.05) 25%,rgba(246,238,223,.15) 50%,rgba(246,238,223,.05) 75%) 0 0/200% 100%;animation:brilho 1.3s linear infinite}
+  body:not(.pronto) .prato::after{content:'';position:absolute;inset:0;border-radius:24px;background:linear-gradient(90deg,#EFE3CC 25%,#F8F0E1 50%,#EFE3CC 75%) 0 0/200% 100%;animation:brilho 1.3s linear infinite}
+  @media (prefers-reduced-motion: reduce){ body:not(.pronto) :is(#kicker,#titulo,#lead), body:not(.pronto) .prato::after{animation:none} }
   [hidden]{display:none !important} /* o "sem arroz/couve/farofa" some fora do sábado (o .campo tinha display próprio) */
   /* escolha do dia: quinta lasanha, sexta peixe, sábado feijoada */
   .dias-pick{display:flex;flex-wrap:wrap;gap:8px}
@@ -361,7 +392,7 @@
   // Fotos reais nos cartões (as que ainda não têm foto usam o desenho).
   const FOTOS = { 'opção p': 'ingredientes/opcao-p.webp', 'opção m': 'ingredientes/opcao-m.webp', 'opção g': 'ingredientes/opcao-g.webp', 'opção família': 'ingredientes/opcao-familia.webp',
     arroz: 'ingredientes/arroz.webp', couve: 'ingredientes/couve.webp', farofa: 'ingredientes/farofa.webp', vinagrete: 'ingredientes/vinagrete.webp', laranja: 'ingredientes/laranja.webp', bisteca: 'ingredientes/bisteca.webp',
-    'marmita 500 ml · lasanha da casa': 'ingredientes/lasanha-capa.webp', 'peixe p': 'ingredientes/peixe.webp' };
+    'marmita 500 ml · lasanha da casa': 'ingredientes/lasanha-capa.webp', 'marmita · peixe com purê': 'ingredientes/peixe.webp', 'queijo ralado': 'ingredientes/queijo-ralado.webp' };
   const fotoDe = (nome) => { const n = String(nome || '').toLowerCase(); return FOTOS[n.split(' · ')[0]] || FOTOS[n] || ''; };
   const ehPrato = (it) => it.categoria !== 'Extras' && (it.porcoes || 0) > 0;
   function icExtra(nome) {
@@ -373,6 +404,7 @@
     else if (n.indexOf('vinagrete') >= 0) d = pote + '<path d="M8 21c1.5-5.5 6-8.5 12-8.5S30.5 15.5 32 21z" fill="#F7E9D7"/><g fill="#D8432F"><rect x="11" y="16.5" width="3.4" height="3.4" rx=".8"/><rect x="18.5" y="13.8" width="3.4" height="3.4" rx=".8"/><rect x="25" y="16.8" width="3.4" height="3.4" rx=".8"/></g><g fill="#5E9B4C"><rect x="15" y="18" width="2.8" height="2.8" rx=".7"/><rect x="22" y="18.2" width="2.8" height="2.8" rx=".7"/></g><g fill="#FFFFFF"><rect x="14.5" y="14" width="2.6" height="2.6" rx=".6"/><rect x="27" y="14.5" width="2.4" height="2.4" rx=".6"/></g>';
     else if (n.indexOf('laranja') >= 0) d = '<circle cx="20" cy="20" r="14" fill="#E8742A"/><circle cx="20" cy="20" r="11.6" fill="#F7B85A"/><g stroke="#FCE3B4" stroke-width="1.6" stroke-linecap="round"><path d="M20 9.5v21"/><path d="M9.5 20h21"/><path d="M12.6 12.6l14.8 14.8"/><path d="M27.4 12.6L12.6 27.4"/></g><circle cx="20" cy="20" r="1.8" fill="#FCE3B4"/>';
     else if (n.indexOf('bisteca') >= 0) d = '<path d="M8 15c4-6 15-8 22-4 5 3 4 10-1 14-6 5-17 6-21 1-3-3-3-7 0-11z" fill="#A9582F"/><path d="M11 16c3.5-4.5 12-6 18-3 3.5 2 3 7-.5 10-5 4-13.5 4.5-16.5 1-2-2.2-2.5-5.5-1-8z" fill="#C97A45"/><path d="M14 18c4-1 9 0 12 3" stroke="#F3D3A8" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="29" cy="16" r="3.2" fill="#FFF7EA" stroke="#E2D6BF"/>';
+    else if (n.indexOf('queijo') >= 0) d = pote + '<path d="M8 21c1.5-6 6-9.5 12-9.5S30.5 15 32 21z" fill="#F6E7B0"/><g fill="#E7C46A"><rect x="11" y="17" width="4" height="1.4" rx=".6" transform="rotate(-20 13 17.7)"/><rect x="17" y="14" width="4" height="1.4" rx=".6" transform="rotate(25 19 14.7)"/><rect x="23" y="16.5" width="4" height="1.4" rx=".6" transform="rotate(-35 25 17.2)"/><rect x="19" y="18.5" width="4" height="1.4" rx=".6" transform="rotate(10 21 19.2)"/></g>';
     else if (n.indexOf('pão') >= 0) d = '<g transform="rotate(-18 20 20)"><rect x="5" y="14" width="30" height="13" rx="6.5" fill="#C9822F"/><rect x="7" y="15.5" width="26" height="9" rx="4.5" fill="#E7B266"/><g fill="#3E7A37"><circle cx="12" cy="19" r="1"/><circle cx="19" cy="21" r="1"/><circle cx="26" cy="18.5" r="1"/></g><g stroke="#A9612A" stroke-width="1.4" stroke-linecap="round"><path d="M15 14.5v12"/><path d="M23 14.5v12"/></g></g>';
     else if (n.indexOf('salada') >= 0) d = pote + '<path d="M8 21c0-5 3-8 7-8 1 4-1 7-7 8z" fill="#6FA35A"/><path d="M13 21c1-6 5-9 10-9 0 4-3 8-10 9z" fill="#8CC07A"/><path d="M20 21c2-5 6-7 11-6-1 4-4 6-11 6z" fill="#4E8A44"/><circle cx="25" cy="18.5" r="2.6" fill="#D8432F"/><g fill="#F0A04A"><rect x="14" y="18" width="3" height="1.6" rx=".6"/><rect x="19" y="16" width="3" height="1.6" rx=".6"/></g>';
     else if (n.indexOf('purê') >= 0 || n.indexOf('pure') >= 0) d = pote + '<path d="M8 21c1.5-6 6-9.5 12-9.5S30.5 15 32 21z" fill="#F4DE9C"/><path d="M12 18c3-2 6-2 8 0s5 2 8 0" stroke="#E2C271" stroke-width="1.4" fill="none" stroke-linecap="round"/><rect x="18" y="12.5" width="5" height="3.4" rx="1" fill="#FCEFB0"/>';
@@ -406,11 +438,11 @@
     Lasanha: { titulo: 'Lasanha', curto: 'lasanha', a: 'a sua', foto: 'ingredientes/lasanha-capa.webp', alt: 'Fatia de lasanha gratinada, com camadas de massa, molho bolonhesa, molho branco, presunto e queijo derretido',
       lead: 'A tradicional da casa: molho bolonhesa e molho branco em camadas, com presunto e muçarela gratinada. Na marmita de 500 ml.',
       sub: 'Do jeito tradicional, em camadas:', marca: 'Próxima lasanha',
-      vem: [['Molho bolonhesa', 'carne moída no molho de tomate', '#A8331C'], ['Molho branco', 'cremoso, feito na hora', '#F4E3B0'], ['Presunto e muçarela', 'entre as camadas de massa', '#F0C7B4'], ['Gratinada no forno', 'com a muçarela dourada', '#E7A23B']] },
+      vem: [['Molho bolonhesa', 'carne moída no molho de tomate', '#A8331C', 'ingredientes/vem-bolonhesa.webp'], ['Molho branco', 'cremoso, feito na hora', '#F4E3B0', 'ingredientes/vem-molho-branco.webp'], ['Presunto e muçarela', 'entre as camadas de massa', '#F0C7B4', 'ingredientes/vem-presunto.webp'], ['Gratinada no forno', 'com a muçarela dourada', '#E7A23B', 'ingredientes/vem-gratinada.webp']] },
     Peixe: { titulo: 'Peixe com purê', curto: 'peixe', a: 'o seu', foto: 'ingredientes/peixe.webp', alt: 'Filé de tilápia grelhado com arroz, purê de batata e limão',
       lead: 'Filé de tilápia grelhado com limão e alho, arroz soltinho e purê de batata cremoso.',
       sub: 'O que vem no prato:', marca: 'Próximo peixe',
-      vem: [['Filé de tilápia', 'grelhado com limão e alho', '#EBB15E'], ['Arroz soltinho', 'branquinho, feito na hora', '#FFFFFF'], ['Purê de batata', 'com leite e manteiga', '#F4DE9C'], ['Limão', 'para espremer na hora', '#D9E36A']] },
+      vem: [['Filé de tilápia', 'grelhado com limão e alho', '#EBB15E', 'ingredientes/vem-file.webp'], ['Arroz soltinho', 'branquinho, feito na hora', '#FFFFFF', 'ingredientes/vem-arroz.webp'], ['Purê de batata', 'com leite e manteiga', '#F4DE9C', 'ingredientes/vem-pure.webp'], ['Limão', 'para espremer na hora', '#D9E36A', 'ingredientes/vem-limao.webp']] },
   };
   const icVem = (cor) => '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 29c1.5-9 7.5-15 15-15s13.5 6 15 15z" fill="' + cor + '" stroke="#E2D6BF" stroke-width="1.1"/><path d="M11 25c2-5 6-7.5 10-8" stroke="rgba(255,255,255,.55)" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="4" y="29" width="32" height="2.4" rx="1.2" fill="#E2D6BF"/></svg>';
   // Embalagens vistas de cima: marmita de lasanha, travessa de alumínio, marmita de peixe.
@@ -439,8 +471,32 @@
   const deste = (iso) => { const w = dowDe(iso); return (w === 0 || w === 6 ? 'deste ' : 'desta ') + diaTxt(iso); };
   const cap1 = (t) => t.replace(/^./, (c) => c.toUpperCase());
   let VEM_FEIJ = '', SUB_FEIJ = '', FOTO_FEIJ = '', ALT_FEIJ = '', KICKER_FEIJ = '';
+  // Enfeites soltos pela página, trocados pelo prato do dia (os da feijoada ficam guardados na primeira vez).
+  const DECO = {
+    Lasanha: {
+      louro: '<path d="M8 30C8 18 17 9 31 9c1 13-9 22-23 21z" fill="#3E7A37"/><path d="M10 28c6-7 13-13 19-17" stroke="#8CC07A" stroke-width="1.3" fill="none" stroke-linecap="round"/>',
+      laranja: '<circle cx="20" cy="20" r="14" fill="#C9362A"/><circle cx="20" cy="20" r="11.5" fill="#E2553F"/><g fill="#F6C9A0"><ellipse cx="14.5" cy="15.5" rx="2.6" ry="1.8"/><ellipse cx="25.5" cy="15.5" rx="2.6" ry="1.8"/><ellipse cx="14.5" cy="24.5" rx="2.6" ry="1.8"/><ellipse cx="25.5" cy="24.5" rx="2.6" ry="1.8"/></g><circle cx="20" cy="20" r="2.6" fill="#F2A27F"/>',
+      cumbuca: '<path d="M6 17h22v16H6z" fill="#F0CF7E"/><path d="M6 21h22v3H6zM6 27h22v2.4H6z" fill="#B7401F"/><path d="M6 17l6-6h22l-6 6z" fill="#E7A23B"/><path d="M28 17l6-6v16l-6 6z" fill="#C9822F"/><g fill="#B8652A" opacity=".8"><ellipse cx="16" cy="14" rx="3" ry="1.2"/><ellipse cx="25" cy="13" rx="2.4" ry="1"/></g>',
+      torresmo: '<path d="M5 29L33 13v16z" fill="#F2C443"/><path d="M5 29L33 13l2 2.5L8 31z" fill="#F7D978"/><g fill="#D9A82E"><circle cx="22" cy="24" r="2"/><circle cx="28" cy="21" r="1.4"/><circle cx="15" cy="27" r="1.2"/></g>',
+    },
+    Peixe: {
+      louro: '<g fill="#4E8A44"><circle cx="16" cy="14" r="6"/><circle cx="24" cy="13" r="5.5"/><circle cx="21" cy="20" r="6"/><circle cx="13" cy="21" r="5"/></g><path d="M20 22c-2 6-5 10-9 12" stroke="#2E5B3B" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+      laranja: '<circle cx="20" cy="20" r="14" fill="#8DB23A"/><circle cx="20" cy="20" r="11.6" fill="#DCEB8A"/><g stroke="#F7FBD8" stroke-width="1.6" stroke-linecap="round"><path d="M20 9.5v21"/><path d="M9.5 20h21"/><path d="M12.6 12.6l14.8 14.8"/><path d="M27.4 12.6L12.6 27.4"/></g>',
+      cumbuca: '<path d="M4 20c6-8 18-10 26 0-8 10-20 8-26 0z" fill="#EBB15E"/><path d="M30 20l7-6v12z" fill="#D98E3F"/><circle cx="10" cy="18.5" r="1.4" fill="#5A3320"/><g stroke="#A9612A" stroke-width="1.4" stroke-linecap="round" opacity=".7"><path d="M16 23l4-6"/><path d="M21 24l4-7"/></g>',
+      torresmo: '<path d="M6 30a14 14 0 0 1 28 0z" fill="#8DB23A"/><path d="M9 30a11 11 0 0 1 22 0z" fill="#DCEB8A"/><g stroke="#F7FBD8" stroke-width="1.5"><path d="M20 30V19"/><path d="M20 30l-8-7"/><path d="M20 30l8-7"/></g>',
+    },
+  };
+  let DECO_FEIJ = null;
+  function enfeites(k) {
+    const ds = {}; ['louro', 'laranja', 'cumbuca', 'torresmo'].forEach((n) => { ds[n] = document.querySelector('.deco.' + n); });
+    if (!DECO_FEIJ) { DECO_FEIJ = {}; Object.keys(ds).forEach((n) => { if (ds[n]) DECO_FEIJ[n] = ds[n].innerHTML; }); }
+    const conj = DECO[k] || DECO_FEIJ;
+    Object.keys(ds).forEach((n) => { if (ds[n] && conj[n] != null && ds[n].innerHTML !== conj[n]) ds[n].innerHTML = conj[n]; });
+  }
+  const fotoPrato = (p) => p === 'Feijoada' || !PRATOS[p] ? FOTO_FEIJ : PRATOS[p].foto;
+
   function botoesDias() {
-    return (C.dias || []).map((d) => '<button type="button" data-dia="' + d.data + '" aria-pressed="' + (d.data === C.dia) + '"' + (d.restam <= 0 ? ' class="cheio"' : '') + '><b>' + cap1(diaTxt(d.data)).slice(0, 3) + ' ' + dataBr(d.data) + '</b><small>' + esc((d.pratos || []).map((p) => (PRATOS[p] || { titulo: p }).titulo).join(' e ')) + (d.restam <= 0 ? ' · esgotado' : '') + '</small></button>').join('');
+    return (C.dias || []).map((d) => '<button type="button" data-dia="' + d.data + '" aria-pressed="' + (d.data === C.dia) + '"' + (d.restam <= 0 ? ' class="cheio"' : '') + '><img src="' + esc(fotoPrato((d.pratos || [])[0])) + '" alt=""><span class="dp-tx"><b>' + cap1(diaTxt(d.data)).slice(0, 3) + ' ' + dataBr(d.data) + '</b><small>' + esc((d.pratos || []).map((p) => (PRATOS[p] || { titulo: p }).titulo).join(' e ')) + (d.restam <= 0 ? ' · esgotado' : '') + '</small></span></button>').join('');
   }
   function entrada() {
     const k = pratoDia(), P = PRATOS[k];
@@ -453,12 +509,13 @@
     const f = el('foto-prato'), src = k === 'Feijoada' ? FOTO_FEIJ : P.foto;
     if (f.getAttribute('src') !== src) { f.src = src; f.alt = k === 'Feijoada' ? ALT_FEIJ : P.alt; }
     el('prato-txt').textContent = k === 'Feijoada' ? SUB_FEIJ : P.sub;
-    el('vem').innerHTML = k === 'Feijoada' ? VEM_FEIJ : P.vem.map((v) => '<div><span class="vem-ic">' + icVem(v[2]) + '</span><span><b>' + esc(v[0]) + '</b><small>' + esc(v[1]) + '</small></span></div>').join('');
+    el('vem').innerHTML = k === 'Feijoada' ? VEM_FEIJ : P.vem.map((v) => '<div>' + (v[3] ? '<span class="vem-ic foto"><img src="' + v[3] + '" alt="" loading="lazy"></span>' : '<span class="vem-ic">' + icVem(v[2]) + '</span>') + '<span><b>' + esc(v[0]) + '</b><small>' + esc(v[1]) + '</small></span></div>').join('');
     el('escolha').textContent = 'Escolha ' + P.a + ' ' + P.curto;
     el('semana-rot').hidden = !varios;
     el('dias-topo').innerHTML = varios ? botoesDias() : '';
     el('dias-menu').innerHTML = varios ? botoesDias() : '';
     el('c-prefs').hidden = k !== 'Feijoada';
+    document.body.dataset.prato = k; enfeites(k);
     document.title = 'Olá, Vizinho! · ' + P.titulo;
     if (window.ovChuva) window.ovChuva(k);
   }
@@ -477,6 +534,7 @@
       : restam <= 0 ? '<div class="aviso-panela fechado">A cozinha ' + deste(C.dia) + ' já está cheia! Escolha outro dia ou chame a gente no WhatsApp para a lista de espera.</div>'
       : restam <= 8 ? '<div class="aviso-panela">Corre: só restam ' + String(restam).replace('.', ',') + ' porções ' + deste(C.dia) + '.</div>' : '';
     const principal = (it) => it.categoria !== 'Extras' && (it.porcoes || 0) > 0;
+    el('itens').classList.toggle('unico', itensDia().filter(principal).length === 1);
     el('itens').innerHTML = itensDia().filter(principal).map((it, k) => '<article class="item" id="i-' + it.id + '">' + (fotoDe(it.nome) ? '<div class="arte foto"><img src="' + fotoDe(it.nome) + '" alt="" loading="lazy"></div>' : '<div class="arte">' + arteDe(it) + '</div>') + '<div>' +
       '<div class="rot">' + esc(it.nome.split(' · ')[1] ? it.nome.split(' · ')[0] : it.categoria) + '</div><h3>' + esc(it.nome.split(' · ')[1] || it.nome) + '</h3><p>' + esc(it.descricao || serve(it.porcoes)) + '</p>' +
       '<div class="linha-preco"><span class="preco">' + brl(it.preco) + '</span><div class="passo"><button type="button" data-id="' + it.id + '" data-d="-1" aria-label="Tirar uma">' + ic('M5 12h14') + '</button>' +
@@ -500,6 +558,8 @@
     const temPrato = doDia.some((it) => ehPrato(it) && qtd[it.id]);
     if (!temPrato) doDia.forEach((it) => { if (!ehPrato(it)) qtd[it.id] = 0; });
     el('extras').classList.toggle('trava', !temPrato);
+    const P = PRATOS[pratoDia()], sub = el('extras').querySelector('.ex-sub');
+    if (sub) sub.textContent = temPrato ? 'Vai junto com ' + P.a + ' ' + P.curto + ', em pote separado.' : 'Escolha primeiro ' + P.a + ' ' + P.curto + ' aqui em cima: os adicionais vão junto.';
     doDia.forEach((it) => { el('q-' + it.id).textContent = qtd[it.id] || 0; el('i-' + it.id).classList.toggle('on', (qtd[it.id] || 0) > 0); });
     el('total').textContent = brl(total());
     const escolhidos = doDia.filter((it) => qtd[it.id]);
