@@ -105,6 +105,9 @@
   .extra{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--linha)}
   .extra .ex-ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--toalha)}
   .extra .ex-ic svg{width:36px;height:36px}
+  .item .arte.foto,.extra .ex-ic.foto{overflow:hidden;background:none}
+  .item .arte.foto img,.extra .ex-ic.foto img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+  .item:hover .arte.foto img,.item.on .arte.foto img{transform:scale(1.06)}
   .extra b{display:block;font-size:15.5px;color:var(--feijao)}
   .extra small{display:block;color:var(--suave);font-size:13px;line-height:1.35}
   .extra .ex-dir{display:flex;align-items:center;gap:10px}
@@ -204,6 +207,19 @@
   .rv.in{opacity:1;transform:none}
   .prato img{transition:transform .25s linear}
   @media (prefers-reduced-motion: reduce){ .chuva{display:none} .rv{opacity:1;transform:none} }
+  /* fotos reais dos ingredientes em volta do prato: aparecem uma a uma, boiam de leve e andam um pouco ao rolar */
+  .ings{position:absolute;inset:0;z-index:2;pointer-events:none}
+  .ing{position:absolute;top:var(--t);left:var(--l,auto);right:var(--r,auto);width:clamp(62px,19%,96px);margin:0;pointer-events:auto;
+    translate:0 calc(var(--py,0) * var(--k) * -1px);animation:ingIn .7s cubic-bezier(.2,1.4,.4,1) calc(var(--i) * 140ms + 250ms) both}
+  .ing .bo{animation:boia calc(3s + var(--i) * .35s) ease-in-out calc(var(--i) * -.6s) infinite alternate}
+  .ing img{display:block;width:100%;aspect-ratio:1;height:auto;object-fit:cover;border-radius:50%;border:4px solid #FBF7EF;box-shadow:0 14px 28px -12px rgba(0,0,0,.65);transition:transform .25s}
+  .ing:hover img{transform:scale(1.08) rotate(-3deg)}
+  .ing figcaption{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);padding:3px 9px;border-radius:999px;background:#FBF7EF;color:var(--feijao);
+    font:800 10.5px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
+  @keyframes ingIn{from{opacity:0;transform:scale(.3) rotate(-20deg)}to{opacity:1;transform:none}}
+  @keyframes boia{from{transform:translateY(-4px)}to{transform:translateY(5px)}}
+  @media (max-width: 899px){ .ing{--l2:-2%} .ing[style*="--l:"]{left:-2%} .ing[style*="--r:"]{right:-2%} }
+  @media (prefers-reduced-motion: reduce){ .ing,.ing .bo{animation:none} }
 </style>
 </head>
 <body>
@@ -221,7 +237,7 @@
           <div class="selo"><small>Entrega</small><b>No seu ap</b></div>
         </div>
       </div>
-      <div class="prato"><img src="feijoada.jpg" alt="Prato da Feijoada Light: feijão com costela, lombo e calabresa, arroz soltinho, couve com bacon e farofa da casa" width="900" height="900"></div>
+      <div class="prato"><div class="ings"><figure class="ing" style="--i:0;--t:2%;--l:-9%;--k:.10"><div class="bo"><img src="ingredientes/arroz.webp" alt="Arroz" width="180" height="180" loading="eager"></div><figcaption>Arroz</figcaption></figure><figure class="ing" style="--i:1;--t:31%;--l:-13%;--k:.22"><div class="bo"><img src="ingredientes/couve.webp" alt="Couve" width="180" height="180" loading="eager"></div><figcaption>Couve</figcaption></figure><figure class="ing" style="--i:2;--t:57%;--l:-6%;--k:.14"><div class="bo"><img src="ingredientes/calabresa.webp" alt="Calabresa" width="180" height="180" loading="eager"></div><figcaption>Calabresa</figcaption></figure><figure class="ing" style="--i:3;--t:-3%;--r:-7%;--k:.18"><div class="bo"><img src="ingredientes/pernil.webp" alt="Pernil" width="180" height="180" loading="eager"></div><figcaption>Pernil</figcaption></figure><figure class="ing" style="--i:4;--t:36%;--r:-11%;--k:.08"><div class="bo"><img src="ingredientes/costela.webp" alt="Costela" width="180" height="180" loading="eager"></div><figcaption>Costela</figcaption></figure></div><img src="feijoada.jpg" alt="Prato da Feijoada Light: feijão com costela, lombo e calabresa, arroz soltinho, couve com bacon e farofa da casa" width="900" height="900"></div>
     </div>
   </div>
 </header>
@@ -316,6 +332,10 @@
   }
   const ic = (p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="' + p + '"/></svg>';
   const serve = (p) => p <= 1 ? 'Serve 1 pessoa' : p < 2 ? 'Serve 1 a 2 pessoas' : 'Serve ' + Math.round(p) + ' pessoas';
+  // Fotos reais nos cartões (as que ainda não têm foto usam o desenho).
+  const FOTOS = { 'opção p': 'ingredientes/opcao-p.webp', 'opção m': 'ingredientes/opcao-m.webp', 'opção g': 'ingredientes/opcao-g.webp', 'opção família': 'ingredientes/opcao-familia.webp',
+    arroz: 'ingredientes/arroz.webp', couve: 'ingredientes/couve.webp', farofa: 'ingredientes/farofa.webp', vinagrete: 'ingredientes/vinagrete.webp', laranja: 'ingredientes/laranja.webp', bisteca: 'ingredientes/bisteca.webp' };
+  const fotoDe = (nome) => { const n = String(nome || '').toLowerCase(); return FOTOS[n.split(' · ')[0]] || FOTOS[n] || ''; };
   const ehPrato = (it) => it.categoria !== 'Extras' && (it.porcoes || 0) > 0;
   function icExtra(nome) {
     const n = String(nome || '').toLowerCase(), pote = '<path d="M5 21h30c-.8 8.5-7 13-15 13S5.8 29.5 5 21z" fill="#FFFDF8" stroke="#D9CFBF" stroke-width="1.4"/>';
@@ -342,13 +362,13 @@
       : C.restam <= 0 ? '<div class="aviso-panela fechado">A panela deste sábado já está cheia! Chame a gente no WhatsApp para a lista de espera.</div>'
       : C.restam <= 8 ? '<div class="aviso-panela">Corre: só restam ' + String(C.restam).replace('.', ',') + ' porções na panela deste sábado.</div>' : '';
     const principal = (it) => it.categoria !== 'Extras' && (it.porcoes || 0) > 0;
-    el('itens').innerHTML = C.itens.filter(principal).map((it, k) => '<article class="item" id="i-' + it.id + '"><div class="arte">' + arte(it.porcoes) + '</div><div>' +
+    el('itens').innerHTML = C.itens.filter(principal).map((it, k) => '<article class="item" id="i-' + it.id + '">' + (fotoDe(it.nome) ? '<div class="arte foto"><img src="' + fotoDe(it.nome) + '" alt="" loading="lazy"></div>' : '<div class="arte">' + arte(it.porcoes) + '</div>') + '<div>' +
       '<div class="rot">' + esc(it.nome.split(' · ')[1] ? it.nome.split(' · ')[0] : it.categoria) + '</div><h3>' + esc(it.nome.split(' · ')[1] || it.nome) + '</h3><p>' + esc(it.descricao || serve(it.porcoes)) + '</p>' +
       '<div class="linha-preco"><span class="preco">' + brl(it.preco) + '</span><div class="passo"><button type="button" data-id="' + it.id + '" data-d="-1" aria-label="Tirar uma">' + ic('M5 12h14') + '</button>' +
       '<output id="q-' + it.id + '">0</output><button type="button" class="mais" data-id="' + it.id + '" data-d="1" aria-label="Pôr mais uma"' + (fechado ? ' disabled' : '') + '>' + ic('M12 5v14M5 12h14') + '</button></div></div></div></article>').join('');
     const ex = C.itens.filter((it) => !principal(it));
     el('extras').hidden = !ex.length;
-    el('extras').innerHTML = '<h3>Adicione à parte</h3><p class="ex-sub">Vai junto com a sua feijoada, em pote separado.</p>' + ex.map((it) => '<div class="extra" id="i-' + it.id + '"><span class="ex-ic">' + icExtra(it.nome) + '</span>' +
+    el('extras').innerHTML = '<h3>Adicione à parte</h3><p class="ex-sub">Vai junto com a sua feijoada, em pote separado.</p>' + ex.map((it) => '<div class="extra" id="i-' + it.id + '"><span class="ex-ic' + (fotoDe(it.nome) ? ' foto' : '') + '">' + (fotoDe(it.nome) ? '<img src="' + fotoDe(it.nome) + '" alt="" loading="lazy">' : icExtra(it.nome)) + '</span>' +
       '<div><b>' + esc(it.nome) + '</b><small>' + esc(it.descricao || '') + '</small></div><div class="ex-dir"><span class="ex-preco">+ ' + brl(it.preco) + '</span><div class="passo"><button type="button" data-id="' + it.id + '" data-d="-1" aria-label="Tirar um">' + ic('M5 12h14') + '</button>' +
       '<output id="q-' + it.id + '">0</output><button type="button" class="mais" data-id="' + it.id + '" data-d="1" aria-label="Pôr mais um"' + (fechado ? ' disabled' : '') + '>' + ic('M12 5v14M5 12h14') + '</button></div></div></div>').join('');
     el('prefs').innerHTML = C.prefs.map((p) => '<button type="button" data-pref="' + esc(p) + '" aria-pressed="' + !!prefs[p] + '">' + esc(p) + '</button>').join('');
@@ -504,7 +524,7 @@
   const vento = (v) => camadas.forEach((c) => c.style.setProperty('--vento', v));
 
   // Rolar a página: um vento leve empurra as folhas e a foto do prato desce um pouquinho.
-  const foto = document.querySelector('.prato img');
+  const foto = document.querySelector('.prato > img'), ings = document.querySelector('.ings');
   let y = scrollY, calma = 0, pedido = false;
   addEventListener('scroll', () => {
     if (pedido) return; pedido = true;
@@ -513,6 +533,7 @@
       const dy = scrollY - y; y = scrollY;
       vento(Math.max(-70, Math.min(70, -dy * 1.4)).toFixed(0) + 'px');
       clearTimeout(calma); calma = setTimeout(() => vento('0px'), 160);
+      if (ings && scrollY < 900) ings.style.setProperty('--py', scrollY.toFixed(0));
       if (foto && scrollY < 900) foto.style.transform = 'translate3d(0,' + (scrollY * .1).toFixed(1) + 'px,0) rotate(' + Math.min(3, scrollY * .006).toFixed(2) + 'deg)';
     });
   }, { passive: true });
