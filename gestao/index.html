@@ -546,8 +546,8 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 .hero .viz { min-width: 0; }
 .hero .vidro { background: linear-gradient(160deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03)); border: 1px solid rgba(255, 255, 255, .14); }
 .esfera { display: block; width: 100%; height: 280px; cursor: crosshair; touch-action: none; overflow: visible; }
-.itens { display: block; width: 100%; height: 230px; cursor: pointer; touch-action: pan-y; overflow: visible; }
-.itens circle { transition: fill .9s ease; }
+.itens-fx { display: block; width: 100%; height: 230px; cursor: pointer; touch-action: pan-y; overflow: visible; }
+.itens-fx circle { transition: fill .9s ease; }
 .itens-nome { font: 700 10.5px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; fill: rgba(247, 245, 241, .62); transition: opacity .4s; }
 .hero.compacto .viz { align-self: stretch; display: grid; align-items: center; }
 
@@ -635,7 +635,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
   .hero { grid-template-columns: minmax(0, 1fr); }
   .hero .viz { max-width: 520px; }
   .esfera { height: 220px; }
-  .itens { height: 200px; }
+  .itens-fx { height: 200px; }
 }
 @media (max-width: 860px) { .lg-wrap { grid-template-columns: minmax(0, 1fr); max-width: 440px; } .lg-holo { display: none; } .lg-ola-m { display: block; } .lg-ola-m h1 { font-size: 32px; color: #1B1412; } }
 @media (max-width: 760px) {
@@ -648,7 +648,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
   .hero h1 { font-size: 32px; }
   .hero-kpis { gap: 16px; }
   .hero-kpis b { font-size: 21px; }
-  .itens { height: 150px; margin: -6px 0 -10px; }
+  .itens-fx { height: 150px; margin: -6px 0 -10px; }
   .stats { grid-template-columns: minmax(0, 1fr); }
   .stat { min-height: 0; }
 }
@@ -960,7 +960,7 @@ function banner(b) {
     return '<div><b class="num' + (s.ruim ? ' bad' : s.bom ? ' ok' : '') + '">' + s.v + '</b><small>' + esc(s.l) + '</small></div>';
   }).join('');
   const viz = b.esfera ? '<div class="viz"><svg class="esfera" data-esfera role="img" aria-label="Esfera de pontos: passe o mouse para mexer"></svg></div>'
-    : b.itens ? '<div class="viz"><svg class="itens" data-itens role="img" aria-label="Itens da feijoada em pontinhos: clique para ver o próximo"></svg></div>'
+    : b.itens ? '<div class="viz"><svg class="itens-fx" data-itens role="img" aria-label="Itens da feijoada em pontinhos: clique para ver o próximo"></svg></div>'
     : b.painel ? '<div class="viz"><div class="vidro">' + painelHtml(b.painel) + '</div></div>' : '';
   return '<section class="hero pg' + (b.compacto ? ' compacto' : '') + (viz ? '' : ' so-texto') + '"><div class="hero-txt">' +
     '<span class="pill"><i></i>' + esc(b.chip) + '</span><h1>' + b.manchete + '</h1>' + (b.texto ? '<p>' + b.texto + '</p>' : '') +
@@ -1980,6 +1980,27 @@ const ACOES = {
   'copiar-link': function () { copiar(aj().urlCardapio || S.d.url || ''); },
   'copiar-gestao': function () { copiar(aj().urlGestao || ((S.d.url || '') + '?p=gestao')); },
   'acesso-salvar': function (d, el) { const f = form('fg'); gravar('salvarAjustes', [{ acessoGoogle: String(f.acessoGoogle || '').split(/\n/), googleClientId: String(f.googleClientId || '').trim() }], 'Acesso salvo.', el); },
+  'viz-excluir': async function (d) { if (await confirmar('Excluir este vizinho?', 'Ele sai da lista.', 'Excluir', true)) gravar('removerVizinho', [d.id], 'Vizinho excluído.'); },
+
+  // cardápio e ficha técnica
+  'item-novo': function () { abrirItem(null); },
+  'item-abrir': function (d) { abrirItem(itemCard(d.id)); },
+  'item-salvar': async function (d, el) { const f = form(); if (await gravar('salvarItem', [{ id: d.id, nome: f.nome, categoria: f.categoria, descricao: f.descricao, preco: lerNum(f.preco), porcoes: lerNum(f.porcoes), custo: lerNum(f.custo), ativo: f.ativo }], 'Cardápio atualizado.', el)) fecharModal(); },
+  'ins-novo': function () { abrirInsumo(null); },
+  'ins-abrir': function (d) { abrirInsumo(S.d.insumos.find(function (i) { return i.id === d.id; })); },
+  'ins-salvar': async function (d, el) { const f = form(); if (await gravar('salvarInsumo', [{ id: d.id, nome: f.nome, tipo: f.tipo, qtd: lerNum(f.qtd), unidade: f.unidade, preco: lerNum(f.preco), grupo: f.grupo }], 'Ficha técnica atualizada.', el)) fecharModal(); },
+  'ins-remover': async function (d) { if (await confirmar('Tirar da ficha técnica?', 'O ingrediente deixa de entrar no custo e na lista de compras.', 'Tirar', true)) gravar('removerInsumo', [d.id], 'Ingrediente retirado.'); },
+
+  // caixa
+  'gasto-novo': function () { abrirGasto(null); },
+  'gasto-abrir': function (d) { abrirGasto(S.d.gastos.find(function (g) { return g.id === d.id; })); },
+  'gasto-salvar': async function (d, el) { const f = form(); if (await gravar('salvarGasto', [{ id: d.id, valor: lerNum(f.valor), data: f.data, categoria: f.categoria, descricao: f.descricao }], 'Gasto lançado.', el)) fecharModal(); },
+  'gasto-remover': async function (d) { if (await confirmar('Excluir este gasto?', 'Ele sai das contas da semana.', 'Excluir', true)) gravar('removerGasto', [d.id], 'Gasto excluído.'); },
+
+  // equipe
+  'membro-novo': function () { abrirMembro(null); },
+  'membro-abrir': function (d) { abrirMembro(S.d.equipe.find(function (m) { return m.email === d.email; })); },
+  'membro-salvar': async function (d, el) { const f = form(); if (await gravar('salvarMembro', [{ email: f.email, nome: f.nome, papel: f.papel, ativo: f.ativo }], 'Equipe atualizada.', el)) fecharModal(); },
   'ajustes-salvar': function (d, el) { const f = form('fa'); gravar('salvarAjustes', [Object.assign({}, f, { prefs: String(f.prefs || '').split('\n'), nomeDono: f.nomeDono, infiniteTag: f.infiniteTag, urlCardapio: f.urlCardapio, meta: lerNum(f.meta), capacidade: lerNum(f.capacidade), rende: lerNum(f.rende), diaVenda: Number(f.diaVenda) })], 'Ajustes salvos.', el); },
 };
 
