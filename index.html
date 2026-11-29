@@ -37,8 +37,9 @@
 
   .topo{position:relative;overflow:hidden;isolation:isolate;color:var(--toalha);
     background:radial-gradient(70% 90% at 100% 0%, rgba(229,112,42,.34), transparent 60%), radial-gradient(60% 80% at 0% 100%, rgba(46,91,59,.4), transparent 60%), #1C120E}
-  .topo::before{content:'';position:absolute;inset:0;z-index:-1;opacity:.5;
-    background:repeating-linear-gradient(0deg, rgba(246,238,223,.03) 0 20px, transparent 20px 40px), repeating-linear-gradient(90deg, rgba(246,238,223,.03) 0 20px, transparent 20px 40px)}
+  .topo::before{content:'';position:absolute;inset:0;z-index:-1;opacity:1;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='%23F6EEDF' stroke-opacity='.10' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 62c5-17 19-27 37-27-2 17-17 27-37 27z'/%3E%3Cpath d='M23 57c10-8 19-14 27-18'/%3E%3Cpath d='M132 40c0-7 9-11 16-8 7 2 8 9 3 12-3 2-6 0-9 3-5 3-10 0-10-7z'/%3E%3Ccircle cx='160' cy='150' r='15'/%3E%3Cpath d='M160 137v26M147 150h26M151 141l18 18M169 141l-18 18'/%3E%3Cpath d='M44 160c0-6 8-9 13-7 6 2 7 8 3 10-3 2-5 0-8 2-4 3-8 0-8-5z'/%3E%3Cpath d='M96 112c3-12 13-19 26-19-1 12-12 19-26 19z' transform='rotate%2840 108 102%29'/%3E%3Ccircle cx='90' cy='30' r='1.6'/%3E%3Ccircle cx='200' cy='80' r='1.6'/%3E%3Ccircle cx='110' cy='196' r='1.6'/%3E%3Ccircle cx='20' cy='110' r='1.6'/%3E%3C/svg%3E") 0 0/220px 220px;
+    -webkit-mask:linear-gradient(180deg,#000 40%,transparent);mask:linear-gradient(180deg,#000 40%,transparent)}
   .topo-in{max-width:1120px;margin:0 auto;padding:22px 16px 0;display:grid;gap:8px}
   .marca{display:flex;align-items:center;gap:12px}
   .marca .sim{width:52px;height:52px;flex:none}
@@ -98,6 +99,20 @@
   .passo button:disabled{opacity:.35;cursor:default}
   .passo button svg{width:18px;height:18px}
   .passo output{min-width:30px;text-align:center;font-weight:800;font-size:17px}
+  .extras{margin-top:18px;padding:18px 18px 8px;border-radius:20px;background:var(--branco);border:1.5px dashed var(--linha)}
+  .extras h3{margin:0;font:400 21px/1.2 var(--serif);color:var(--feijao)}
+  .extras .ex-sub{margin:3px 0 8px;color:var(--suave);font-size:14px}
+  .extra{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--linha)}
+  .extra .ex-ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--toalha)}
+  .extra .ex-ic svg{width:36px;height:36px}
+  .extra b{display:block;font-size:15.5px;color:var(--feijao)}
+  .extra small{display:block;color:var(--suave);font-size:13px;line-height:1.35}
+  .extra .ex-dir{display:flex;align-items:center;gap:10px}
+  .extra .ex-preco{font-weight:800;color:var(--feijao);white-space:nowrap}
+  .extra .passo button{width:34px;height:34px}
+  .extra.on b{color:var(--laranja-esc)}
+  .extras.trava .passo button.mais{opacity:.4}
+  @media (max-width: 440px){ .extra{grid-template-columns:40px minmax(0,1fr)} .extra .ex-ic{width:40px;height:40px} .extra .ex-dir{grid-column:2;justify-content:space-between} }
 
   .form{display:grid;gap:12px;padding:18px;border-radius:20px;background:var(--branco);border:1px solid var(--linha)}
   .duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -177,6 +192,18 @@
     .aviso{bottom:30px}
   }
   @media (max-width: 380px){ .item{grid-template-columns:72px minmax(0,1fr)} .item .arte{width:72px;height:72px} .item .arte svg{width:62px;height:62px} .duas{grid-template-columns:1fr} }
+  /* louro e laranja caindo devagar pela tela + efeitos ao rolar */
+  .chuva{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;transform:translate3d(0,var(--vento,0px),0);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+  .chuva.na-topo{position:absolute}
+  .gota{position:absolute;top:0;left:var(--x);width:var(--s);height:var(--s);animation:cair var(--d) linear var(--a) infinite;will-change:transform}
+  .gota > i{display:block;width:100%;height:100%;animation:balanca var(--b) ease-in-out var(--a) infinite alternate}
+  .gota svg{width:100%;height:100%;opacity:var(--o,.9)}
+  @keyframes cair{from{transform:translate3d(0,-70px,0)}to{transform:translate3d(0,calc(100vh + 70px),0)}}
+  @keyframes balanca{from{transform:translateX(calc(var(--w) * -1)) rotate(var(--r0))}to{transform:translateX(var(--w)) rotate(var(--r1))}}
+  .rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease var(--rd,0ms), transform .6s cubic-bezier(.2,.8,.2,1) var(--rd,0ms), border-color .15s, box-shadow .15s}
+  .rv.in{opacity:1;transform:none}
+  .prato img{transition:transform .25s linear}
+  @media (prefers-reduced-motion: reduce){ .chuva{display:none} .rv{opacity:1;transform:none} }
 </style>
 </head>
 <body>
@@ -217,6 +244,7 @@
       <p class="sub">Reserve para garantir: acaba rápido!</p>
       <div id="panela"></div>
       <div class="itens" id="itens"><div class="carregando">Abrindo o cardápio…</div></div>
+      <div class="extras" id="extras" hidden></div>
     </section>
     <aside class="lateral">
       <h2>Seus dados</h2>
@@ -288,22 +316,41 @@
   }
   const ic = (p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="' + p + '"/></svg>';
   const serve = (p) => p <= 1 ? 'Serve 1 pessoa' : p < 2 ? 'Serve 1 a 2 pessoas' : 'Serve ' + Math.round(p) + ' pessoas';
+  const ehPrato = (it) => it.categoria !== 'Extras' && (it.porcoes || 0) > 0;
+  function icExtra(nome) {
+    const n = String(nome || '').toLowerCase(), pote = '<path d="M5 21h30c-.8 8.5-7 13-15 13S5.8 29.5 5 21z" fill="#FFFDF8" stroke="#D9CFBF" stroke-width="1.4"/>';
+    let d;
+    if (n.indexOf('arroz') >= 0) d = pote + '<path d="M8 21c1-6.5 5.8-10 12-10s11 3.5 12 10z" fill="#FFFFFF" stroke="#E2D6BF" stroke-width="1.1"/><g fill="#EFE6D4"><ellipse cx="15" cy="17" rx="1.6" ry=".8"/><ellipse cx="21" cy="14.5" rx="1.6" ry=".8"/><ellipse cx="25" cy="18" rx="1.6" ry=".8"/><ellipse cx="19" cy="19" rx="1.6" ry=".8"/></g>';
+    else if (n.indexOf('couve') >= 0) d = pote + '<path d="M8 21c0-6 4-10 9-10 1.5 4-1 8-9 10z" fill="#2E5B3B"/><path d="M14 21c1-7 6-11 12-10 0 5-4 9-12 10z" fill="#4E8A44"/><path d="M21 21c2-5 6-8 11-7-1 4-4 7-11 7z" fill="#6FA35A"/><g fill="#B2492B"><rect x="16" y="17" width="2.6" height="2.6" rx=".6"/><rect x="24" y="18" width="2.6" height="2.6" rx=".6"/></g>';
+    else if (n.indexOf('farofa') >= 0) d = pote + '<path d="M8 21c1.5-6 6-9.5 12-9.5S30.5 15 32 21z" fill="#E4B866"/><g fill="#B98336"><circle cx="13" cy="18" r=".9"/><circle cx="18" cy="15" r=".9"/><circle cx="24" cy="15.5" r=".9"/><circle cx="27" cy="19" r=".9"/><circle cx="20" cy="19" r=".9"/></g><g fill="#FFF3CF"><circle cx="16" cy="19.5" r="1.2"/><circle cx="23" cy="18" r="1.2"/></g><path d="M25 13.5l2.5-1.6" stroke="#4E8A44" stroke-width="1.6" stroke-linecap="round"/>';
+    else if (n.indexOf('vinagrete') >= 0) d = pote + '<path d="M8 21c1.5-5.5 6-8.5 12-8.5S30.5 15.5 32 21z" fill="#F7E9D7"/><g fill="#D8432F"><rect x="11" y="16.5" width="3.4" height="3.4" rx=".8"/><rect x="18.5" y="13.8" width="3.4" height="3.4" rx=".8"/><rect x="25" y="16.8" width="3.4" height="3.4" rx=".8"/></g><g fill="#5E9B4C"><rect x="15" y="18" width="2.8" height="2.8" rx=".7"/><rect x="22" y="18.2" width="2.8" height="2.8" rx=".7"/></g><g fill="#FFFFFF"><rect x="14.5" y="14" width="2.6" height="2.6" rx=".6"/><rect x="27" y="14.5" width="2.4" height="2.4" rx=".6"/></g>';
+    else if (n.indexOf('laranja') >= 0) d = '<circle cx="20" cy="20" r="14" fill="#E8742A"/><circle cx="20" cy="20" r="11.6" fill="#F7B85A"/><g stroke="#FCE3B4" stroke-width="1.6" stroke-linecap="round"><path d="M20 9.5v21"/><path d="M9.5 20h21"/><path d="M12.6 12.6l14.8 14.8"/><path d="M27.4 12.6L12.6 27.4"/></g><circle cx="20" cy="20" r="1.8" fill="#FCE3B4"/>';
+    else if (n.indexOf('bisteca') >= 0) d = '<path d="M8 15c4-6 15-8 22-4 5 3 4 10-1 14-6 5-17 6-21 1-3-3-3-7 0-11z" fill="#A9582F"/><path d="M11 16c3.5-4.5 12-6 18-3 3.5 2 3 7-.5 10-5 4-13.5 4.5-16.5 1-2-2.2-2.5-5.5-1-8z" fill="#C97A45"/><path d="M14 18c4-1 9 0 12 3" stroke="#F3D3A8" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="29" cy="16" r="3.2" fill="#FFF7EA" stroke="#E2D6BF"/>';
+    else d = pote + '<path d="M8 21c1.5-6 6-9.5 12-9.5S30.5 15 32 21z" fill="#F2C894"/>';
+    return '<svg viewBox="0 0 40 40" aria-hidden="true">' + d + '</svg>';
+  }
 
   function porcoesEscolhidas() { return C.itens.reduce((s, it) => s + (qtd[it.id] || 0) * (it.porcoes || 0), 0); }
   function total() { return C.itens.reduce((s, it) => s + (qtd[it.id] || 0) * it.preco, 0); }
 
   function desenhar() {
-    el('quando').textContent = diaTxt(C.data).replace(/^./, (c) => c.toUpperCase()) + ', ' + dataBr(C.data) + ' · ' + String(C.horario || '').replace('a partir das ', 'desde ');
+    el('quando').textContent = diaTxt(C.data).replace(/^./, (c) => c.toUpperCase()) + ', ' + dataBr(C.data) + ' · ' + String(C.horario || '').replace('a partir das ', 'a partir de ');
     el('lead').textContent = C.prato;
     el('p3').textContent = 'Entregamos no seu ap ' + diaTxt(C.data) + ' ' + (C.horario || '') + '.';
     const fechado = !C.aberto || C.restam <= 0;
     el('panela').innerHTML = !C.aberto ? '<div class="aviso-panela fechado">As encomendas desta semana estão fechadas. Chame a gente no WhatsApp.</div>'
       : C.restam <= 0 ? '<div class="aviso-panela fechado">A panela deste sábado já está cheia! Chame a gente no WhatsApp para a lista de espera.</div>'
       : C.restam <= 8 ? '<div class="aviso-panela">Corre: só restam ' + String(C.restam).replace('.', ',') + ' porções na panela deste sábado.</div>' : '';
-    el('itens').innerHTML = C.itens.map((it, k) => '<article class="item" id="i-' + it.id + '"><div class="arte">' + arte(it.porcoes) + '</div><div>' +
+    const principal = (it) => it.categoria !== 'Extras' && (it.porcoes || 0) > 0;
+    el('itens').innerHTML = C.itens.filter(principal).map((it, k) => '<article class="item" id="i-' + it.id + '"><div class="arte">' + arte(it.porcoes) + '</div><div>' +
       '<div class="rot">' + esc(it.nome.split(' · ')[1] ? it.nome.split(' · ')[0] : it.categoria) + '</div><h3>' + esc(it.nome.split(' · ')[1] || it.nome) + '</h3><p>' + esc(it.descricao || serve(it.porcoes)) + '</p>' +
       '<div class="linha-preco"><span class="preco">' + brl(it.preco) + '</span><div class="passo"><button type="button" data-id="' + it.id + '" data-d="-1" aria-label="Tirar uma">' + ic('M5 12h14') + '</button>' +
       '<output id="q-' + it.id + '">0</output><button type="button" class="mais" data-id="' + it.id + '" data-d="1" aria-label="Pôr mais uma"' + (fechado ? ' disabled' : '') + '>' + ic('M12 5v14M5 12h14') + '</button></div></div></div></article>').join('');
+    const ex = C.itens.filter((it) => !principal(it));
+    el('extras').hidden = !ex.length;
+    el('extras').innerHTML = '<h3>Adicione à parte</h3><p class="ex-sub">Vai junto com a sua feijoada, em pote separado.</p>' + ex.map((it) => '<div class="extra" id="i-' + it.id + '"><span class="ex-ic">' + icExtra(it.nome) + '</span>' +
+      '<div><b>' + esc(it.nome) + '</b><small>' + esc(it.descricao || '') + '</small></div><div class="ex-dir"><span class="ex-preco">+ ' + brl(it.preco) + '</span><div class="passo"><button type="button" data-id="' + it.id + '" data-d="-1" aria-label="Tirar um">' + ic('M5 12h14') + '</button>' +
+      '<output id="q-' + it.id + '">0</output><button type="button" class="mais" data-id="' + it.id + '" data-d="1" aria-label="Pôr mais um"' + (fechado ? ' disabled' : '') + '>' + ic('M12 5v14M5 12h14') + '</button></div></div></div>').join('');
     el('prefs').innerHTML = C.prefs.map((p) => '<button type="button" data-pref="' + esc(p) + '" aria-pressed="' + !!prefs[p] + '">' + esc(p) + '</button>').join('');
     el('pedir').disabled = fechado;
     if (!C.pagarOnline && forma === 'cartao') forma = 'pix';
@@ -313,6 +360,9 @@
     atualiza();
   }
   function atualiza() {
+    const temPrato = C.itens.some((it) => ehPrato(it) && qtd[it.id]);
+    if (!temPrato) C.itens.forEach((it) => { if (!ehPrato(it)) qtd[it.id] = 0; });
+    el('extras').classList.toggle('trava', !temPrato);
     C.itens.forEach((it) => { el('q-' + it.id).textContent = qtd[it.id] || 0; el('i-' + it.id).classList.toggle('on', (qtd[it.id] || 0) > 0); });
     el('total').textContent = brl(total());
     const escolhidos = C.itens.filter((it) => qtd[it.id]);
@@ -323,6 +373,7 @@
     const b = ev.target.closest('[data-d]');
     if (b) {
       const id = b.dataset.id, d = Number(b.dataset.d), it = C.itens.find((x) => x.id === id);
+      if (d > 0 && !ehPrato(it) && !C.itens.some((x) => ehPrato(x) && qtd[x.id])) { aviso('Escolha primeiro a sua feijoada: os adicionais vão junto com ela.'); return; }
       if (d > 0 && porcoesEscolhidas() + (it.porcoes || 0) > C.restam + 1e-9) { aviso('A panela não comporta mais que isso neste sábado.'); return; }
       qtd[id] = Math.max(0, (qtd[id] || 0) + d); atualiza(); return;
     }
@@ -420,6 +471,67 @@
     if (!window.OV_API && typeof google !== 'undefined' && google.script && google.script.url && google.script.url.getLocation) google.script.url.getLocation((loc) => voltaPgto(loc && loc.parameter));
     else voltaPgto(Object.fromEntries(new URLSearchParams(location.search)));
   } catch (e) { /* ok */ }
+})();
+</script>
+<script>
+// Louro e laranja caindo pela tela (só CSS: leve) e efeitos ao rolar: o vento empurra as folhas, a foto do prato desliza e as seções aparecem.
+(function () {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const LOURO = '<svg viewBox="0 0 40 40"><path d="M6 31C9.5 15 21.5 7.5 34.5 8 33.5 21.5 24 31.5 6 31z" fill="#6B7F3A"/><path d="M8.5 29C16 22.5 24 15.5 31.5 10.5" stroke="#AFC274" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>';
+  const LOURO2 = '<svg viewBox="0 0 40 40"><path d="M5 30C10 14 22 7 35 9 32 22 22 31 5 30z" fill="#7E9445"/><path d="M8 28C16 22 24 16 32 11" stroke="#C3D28C" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>';
+  const LARANJA = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#E8742A"/><circle cx="20" cy="20" r="11.6" fill="#F7B85A"/><g stroke="#FCE3B4" stroke-width="1.6" stroke-linecap="round"><path d="M20 9.5v21"/><path d="M9.5 20h21"/><path d="M12.6 12.6l14.8 14.8"/><path d="M27.4 12.6L12.6 27.4"/></g><circle cx="20" cy="20" r="1.8" fill="#FCE3B4"/></svg>';
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  // Duas camadas, sempre ATRÁS do conteúdo: uma no fundo escuro da entrada e outra no fundo creme da página (aparece entre os cartões).
+  function camada(n, onde, cls) {
+  const chuva = document.createElement('div');
+  chuva.className = 'chuva' + (cls ? ' ' + cls : ''); chuva.setAttribute('aria-hidden', 'true');
+  for (let k = 0; k < n; k++) {
+    const g = document.createElement('div'), d = rnd(17, 30);
+    g.className = 'gota';
+    const laranja = k % 3 === 1;
+    [['--x', ((k + rnd(.1, .9)) / n * 100).toFixed(1) + 'vw'], ['--s', (laranja ? rnd(20, 30) : rnd(22, 36)).toFixed(0) + 'px'], ['--d', d.toFixed(1) + 's'], ['--a', (-rnd(0, d)).toFixed(1) + 's'],
+     ['--b', rnd(2.6, 4.4).toFixed(1) + 's'], ['--w', rnd(12, 34).toFixed(0) + 'px'], ['--r0', rnd(-50, 0).toFixed(0) + 'deg'], ['--r1', rnd(10, 70).toFixed(0) + 'deg'], ['--o', rnd(.75, .95).toFixed(2)]]
+      .forEach((v) => g.style.setProperty(v[0], v[1]));
+    g.innerHTML = '<i>' + (laranja ? LARANJA : k % 2 ? LOURO2 : LOURO) + '</i>';
+    chuva.appendChild(g);
+  }
+  onde.appendChild(chuva);
+  return chuva;
+  }
+  const topo = document.querySelector('.topo'), pequena = innerWidth < 700;
+  const camadas = [camada(pequena ? 6 : 10, document.body)];
+  if (topo) camadas.push(camada(pequena ? 5 : 8, topo, 'na-topo'));
+  const vento = (v) => camadas.forEach((c) => c.style.setProperty('--vento', v));
+
+  // Rolar a página: um vento leve empurra as folhas e a foto do prato desce um pouquinho.
+  const foto = document.querySelector('.prato img');
+  let y = scrollY, calma = 0, pedido = false;
+  addEventListener('scroll', () => {
+    if (pedido) return; pedido = true;
+    requestAnimationFrame(() => {
+      pedido = false;
+      const dy = scrollY - y; y = scrollY;
+      vento(Math.max(-70, Math.min(70, -dy * 1.4)).toFixed(0) + 'px');
+      clearTimeout(calma); calma = setTimeout(() => vento('0px'), 160);
+      if (foto && scrollY < 900) foto.style.transform = 'translate3d(0,' + (scrollY * .1).toFixed(1) + 'px,0) rotate(' + Math.min(3, scrollY * .006).toFixed(2) + 'deg)';
+    });
+  }, { passive: true });
+
+  // As seções aparecem de baixo para cima quando chegam na tela (o que já está à vista fica como está).
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
+  let agendado = false;
+  function marcar() {
+    agendado = false;
+    document.querySelectorAll('main h2, .vem > div, .item, .extras, .extra, .passos > div').forEach((el, k) => {
+      if (el.dataset.rv) return; el.dataset.rv = '1';
+      if (el.getBoundingClientRect().top < innerHeight) return;
+      el.classList.add('rv'); el.style.setProperty('--rd', (k % 4) * 70 + 'ms'); io.observe(el);
+    });
+  }
+  marcar();
+  const main = document.querySelector('main');
+  if (main) new MutationObserver(() => { if (!agendado) { agendado = true; requestAnimationFrame(marcar); } }).observe(main, { childList: true, subtree: true });
 })();
 </script>
 </body>
