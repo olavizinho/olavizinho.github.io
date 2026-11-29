@@ -64,6 +64,7 @@
   /* até o cardápio chegar do sistema, a entrada fica apagada (senão aparece a feijoada numa quinta e depois troca) */
   #kicker,#titulo,#lead,.hero .selos,#foto-prato,#vem,#prato-txt{transition:opacity .35s}
   body:not(.pronto) :is(#kicker,#titulo,#lead,.hero .selos,#foto-prato,#vem,#prato-txt){opacity:0}
+  [hidden]{display:none !important} /* o "sem arroz/couve/farofa" some fora do sábado (o .campo tinha display próprio) */
   /* escolha do dia: quinta lasanha, sexta peixe, sábado feijoada */
   .dias-pick{display:flex;flex-wrap:wrap;gap:8px}
   .dias-pick button{display:grid;gap:1px;text-align:left;min-height:52px;padding:8px 14px;border-radius:14px;cursor:pointer;font:inherit;transition:transform .15s, background .15s}
@@ -360,7 +361,7 @@
   // Fotos reais nos cartões (as que ainda não têm foto usam o desenho).
   const FOTOS = { 'opção p': 'ingredientes/opcao-p.webp', 'opção m': 'ingredientes/opcao-m.webp', 'opção g': 'ingredientes/opcao-g.webp', 'opção família': 'ingredientes/opcao-familia.webp',
     arroz: 'ingredientes/arroz.webp', couve: 'ingredientes/couve.webp', farofa: 'ingredientes/farofa.webp', vinagrete: 'ingredientes/vinagrete.webp', laranja: 'ingredientes/laranja.webp', bisteca: 'ingredientes/bisteca.webp',
-    'lasanha p · bolonhesa': 'ingredientes/lasanha.webp', 'lasanha família · bolonhesa': 'ingredientes/lasanha.webp', 'peixe p': 'ingredientes/peixe.webp', 'peixe família': 'ingredientes/peixe.webp' };
+    'marmita 500 ml · lasanha da casa': 'ingredientes/lasanha.webp', 'peixe p': 'ingredientes/peixe.webp' };
   const fotoDe = (nome) => { const n = String(nome || '').toLowerCase(); return FOTOS[n.split(' · ')[0]] || FOTOS[n] || ''; };
   const ehPrato = (it) => it.categoria !== 'Extras' && (it.porcoes || 0) > 0;
   function icExtra(nome) {
@@ -402,10 +403,10 @@
     '<g transform="translate(276 276)"><path d="M-38 0a38 38 0 0 1 76 0z" fill="#D9E36A"/><path d="M-32 0a32 32 0 0 1 64 0z" fill="#F4F2A8"/><g stroke="#D9E36A" stroke-width="3"><path d="M0 0v-30"/><path d="M0 0l-22-20"/><path d="M0 0l22-20"/></g></g></svg>');
   const PRATOS = {
     Feijoada: { titulo: 'Feijoada Light', curto: 'feijoada', a: 'a sua', sub: 'E pra acompanhar:', marca: 'Próxima feijoada' },
-    Lasanha: { titulo: 'Lasanha', curto: 'lasanha', a: 'a sua', foto: 'ingredientes/lasanha-capa.webp', alt: 'Fatia de lasanha à bolonhesa gratinada, com camadas de massa, molho de carne, presunto e queijo derretido',
-      lead: 'Bolonhesa ou molho branco, em camadas e gratinada com bastante muçarela. Na marmita ou na travessa para a família.',
-      sub: 'Dois sabores, do jeito de casa:', marca: 'Próxima lasanha',
-      vem: [['Bolonhesa', 'carne moída no molho de tomate', '#A8331C'], ['Molho branco', 'frango desfiado, presunto e queijo', '#F4E3B0'], ['Muçarela gratinada', 'dourada no forno', '#E7A23B'], ['Meio a meio', 'na travessa família: metade de cada', '#3E7A37']] },
+    Lasanha: { titulo: 'Lasanha', curto: 'lasanha', a: 'a sua', foto: 'ingredientes/lasanha-capa.webp', alt: 'Fatia de lasanha gratinada, com camadas de massa, molho bolonhesa, molho branco, presunto e queijo derretido',
+      lead: 'A tradicional da casa: molho bolonhesa e molho branco em camadas, com presunto e muçarela gratinada. Na marmita de 500 ml.',
+      sub: 'Do jeito tradicional, em camadas:', marca: 'Próxima lasanha',
+      vem: [['Molho bolonhesa', 'carne moída no molho de tomate', '#A8331C'], ['Molho branco', 'cremoso, feito na hora', '#F4E3B0'], ['Presunto e muçarela', 'entre as camadas de massa', '#F0C7B4'], ['Gratinada no forno', 'com a muçarela dourada', '#E7A23B']] },
     Peixe: { titulo: 'Peixe com purê', curto: 'peixe', a: 'o seu', foto: 'ingredientes/peixe.webp', alt: 'Filé de tilápia grelhado com arroz, purê de batata e limão',
       lead: 'Filé de tilápia grelhado com limão e alho, arroz soltinho e purê de batata cremoso.',
       sub: 'O que vem no prato:', marca: 'Próximo peixe',
